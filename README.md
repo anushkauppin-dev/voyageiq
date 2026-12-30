@@ -19,7 +19,7 @@
 
 ## Setup for this repository
 
-This copy adds ML arrival time (ETA) and fuel estimates to the routing engine. **The frontend is not in this repository yet**, so ignore the frontend step and sections below.
+This copy adds ML arrival time (ETA) and fuel estimates to the routing engine. The frontend is in `frontend/`; it needs Node.js 20.19 or newer (or 22.12 or newer). See [frontend/README.md](frontend/README.md).
 
 1. Clone this repository: `git clone https://github.com/anushkauppin-dev/voyageiq.git` (use this instead of the address in step 1 below).
 2. Download the water polygons as described in step 2 below. Do not commit the `data/` folder.
@@ -31,6 +31,7 @@ This copy adds ML arrival time (ETA) and fuel estimates to the routing engine. *
    ```
 4. Start the server: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`
 5. Try the endpoints at http://127.0.0.1:8000/docs
+6. In a second terminal, start the frontend: `cd frontend`, `npm install`, `npm run dev`, then open http://127.0.0.1:3000
 
 The trained models are in `app/ml/models/`. Weather comes from Open-Meteo's free service, which needs no key and has a daily limit. Some tests need training datasets that are not in this repository, so they fail on a fresh copy.
 
