@@ -1,0 +1,677 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* ------------------------------------------------------------------ */
+/* VoyageIQ brand tokens (mirrored in src/theme.ts for map code)       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand palette: white base, logo navy + sunset as the defining accents */
+  --color-navy: #19364b; /* ship navy: headings, navigation, key text */
+  --color-sunset: #ff9f50; /* logo sun: primary actions, active states, route line */
+  --color-slateblue: #30485b; /* secondary text and elements */
+  --color-cream: #f8e6c9; /* light cream: used sparingly for notes and decoration */
+  --color-logo-cream: #fbefd9; /* exact background of the logo file (logo tile only) */
+  --color-sail: #fff1d9; /* warm cream: text on the navy application sidebar */
+
+  /* Neutrals and derived shades (states and contrast only) */
+  --color-wash: #f5f7f9; /* subtle fills inside white cards */
+  --color-line: #e3e8ec; /* card and divider borders */
+  --color-line-strong: #c9d2d9; /* stronger dividers */
+  --color-line-input: #7f8e9b; /* form field borders (3.4:1 on white) */
+  --color-navy-900: #11283a;
+  --color-sunset-600: #f28c3a; /* hover on orange fills */
+  --color-sunset-ink: #a3501b; /* orange text on white (5.6:1) */
+  --color-mist: #55687a; /* muted text (5.5:1 on white) */
+  --color-brick: #a33a2b; /* errors */
+  --color-kelp: #335c45; /* success / online */
+  --color-amber-ink: #85570a; /* warnings */
+
+  /* Map semantics (one colour system for every map; mirrored in theme.ts MAP_COLORS) */
+  --color-origin: #22a06b; /* green: voyage start */
+  --color-destination: #e05252; /* red: voyage end */
+  --color-choke: #f4c542; /* yellow: maritime chokepoints */
+  --color-route: #ff9f50; /* sunset orange: calculated route line */
+  --color-ship: #19364b; /* deep navy: vessel marker */
+
+  /* Dashboard surface */
+  --color-ivory: #fbf7ef; /* warm ivory page background */
+  --color-ivory-deep: #f4ecdd; /* ivory band / hover */
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    /* <main> is the scroll container; the document itself never scrolls. */
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background-color: #ffffff;
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Major headings use the serif display face. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgb(255 159 80 / 0.45);
+    color: var(--color-navy);
+  }
+
+  /* Number inputs: hide spinners for a cleaner instrument look */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sunset-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Thin scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(25 54 75 / 0.3) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(25 54 75 / 0.3);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Leaflet theming                                                     */
+/* ------------------------------------------------------------------ */
+.leaflet-container {
+  background: #dfe9ef;
+  font-family: var(--font-sans);
+}
+
+.leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.9) !important;
+  color: var(--color-mist) !important;
+  font-size: 10px;
+}
+.leaflet-control-attribution a {
+  color: var(--color-slateblue) !important;
+}
+
+.leaflet-tooltip.viq-tooltip {
+  background: #ffffff;
+  color: var(--color-navy);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(25 54 75 / 0.18);
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.leaflet-tooltip.viq-tooltip::before {
+  display: none;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #ffffff;
+  color: var(--color-navy);
+  border: 1px solid var(--color-line-strong);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-mist);
+}
+
+/* Markers */
+.viq-pin {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+.viq-pin__dot {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  display: grid;
+  place-items: center;
+  font: 700 10px/1 var(--font-sans);
+  box-shadow: 0 3px 10px rgb(25 54 75 / 0.35);
+}
+.viq-pin__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0.35;
+  animation: viq-halo 2.4s ease-out infinite;
+}
+@keyframes viq-halo {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Port name beside an origin/destination pin: white tag outlined in the pin colour. */
+.viq-pin__label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 7px;
+  border: 1.5px solid;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.94);
+  color: var(--color-navy);
+  font: 700 10px/1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(25 54 75 / 0.22);
+  pointer-events: none;
+}
+.viq-pin__label--left {
+  right: 30px;
+}
+.viq-pin__label--right {
+  left: 30px;
+}
+/* Chokepoint diamond with its name to the right. */
+.viq-choke-wrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+.viq-choke__label {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-navy);
+  font: 600 9.5px/1.3 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(25 54 75 / 0.2);
+  pointer-events: none;
+}
+.viq-choke {
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgb(25 54 75 / 0.35);
+}
+.viq-ship {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 2px solid #fff1d9;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgb(25 54 75 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viq-pin__halo {
+    animation: none;
+  }
+  .toast-in,
+  .fade-up {
+    animation: none !important;
+  }
+}
+
+/* Restrained entrance animations */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toast-in {
+  animation: toast-in 0.2s ease-out;
+}
+.fade-up {
+  animation: toast-in 0.3s ease-out both;
+}
+
+/* Indeterminate progress bar for route computation */
+@keyframes viq-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+.viq-progress {
+  animation: viq-progress 1.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ocean waves (OceanWaves.tsx)                                        */
+/* ------------------------------------------------------------------ */
+.viq-wave {
+  animation-name: viq-wave-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.viq-wave--reverse {
+  animation-direction: reverse;
+}
+@keyframes viq-wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Intro animation (components/intro/IntroAnimation.tsx) — total 5.4 s  */
+/* ------------------------------------------------------------------ */
+/* Scene 5: the overlay fades away to reveal the landing hero beneath. */
+.viq-intro {
+  animation: viq-intro-out 5.4s linear forwards;
+}
+@keyframes viq-intro-out {
+  0%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.viq-intro--leaving {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+/* Scene 1: the tide rises slowly, holds, then settles at the hero's wave height. */
+.viq-intro__tide {
+  animation: viq-intro-tide 5.4s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes viq-intro-tide {
+  0% {
+    height: 6vh;
+  }
+  19% {
+    height: 40vh;
+  }
+  80% {
+    height: 40vh;
+  }
+  95%,
+  100% {
+    height: var(--hero-wave-h);
+  }
+}
+
+/* Scene 2: the sun emerges from behind the horizon. */
+.viq-intro__sun {
+  animation: viq-intro-sun 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes viq-intro-sun {
+  0%,
+  9% {
+    opacity: 0;
+    transform: translateY(38%);
+  }
+  32% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scene 3: the ship fades in with a slight upward movement, then sails on. */
+.viq-intro__ship {
+  animation: viq-intro-ship 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes viq-intro-ship {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* Gentle roll on the swell (transform-origin at the waterline). */
+.viq-intro__bob {
+  transform-origin: 50% 95%;
+  animation: viq-intro-bob 3.6s ease-in-out infinite;
+}
+@keyframes viq-intro-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(-0.8deg);
+  }
+}
+
+/* Scene 4: maritime terms rise from behind the waves, rest briefly, and fade. */
+.viq-word {
+  opacity: 0;
+  letter-spacing: 0.2em;
+  animation: viq-word 1.3s cubic-bezier(0.25, 0.8, 0.35, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes viq-word {
+  0% {
+    opacity: 0;
+    transform: translateY(2.4em);
+  }
+  32% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(-0.2em);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.6em);
+  }
+}
+@media (max-width: 639px) {
+  .viq-word {
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Brand reveal: VOYAGEIQ letters drift down one at a time onto the arc around
+   the sun (delays set per letter, 2.2 s + 0.1 s each). A long ease-out fall with
+   a barely visible settle, so each letter lands softly. */
+.viq-letter {
+  animation: viq-letter 1.15s cubic-bezier(0.16, 0.7, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes viq-letter {
+  0% {
+    opacity: 0;
+    transform: translateY(-32vh);
+  }
+  40% {
+    opacity: 1;
+  }
+  82% {
+    transform: translateY(0.02em);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Compass (after the letters have settled): the ring fades in behind the sun,
+   then gradually fades back to a faint outline; the rose fades in and turns
+   gently to north. */
+.viq-compass-ring {
+  opacity: 0.18;
+  animation: viq-compass-ring 5.4s ease-in-out both;
+}
+@keyframes viq-compass-ring {
+  0%,
+  68% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  76% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.18;
+    transform: scale(1);
+  }
+}
+.viq-compass-rose {
+  animation: viq-compass-rose 5.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes viq-compass-rose {
+  0%,
+  68% {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.85);
+  }
+  82%,
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* Reduced motion: the finished still scene (no rising, drifting or rolling), then a fade. */
+.viq-intro--reduced {
+  animation: viq-intro-out-reduced 2s linear forwards;
+}
+.viq-intro--reduced .viq-intro__tide,
+.viq-intro--reduced .viq-intro__sun,
+.viq-intro--reduced .viq-intro__ship,
+.viq-intro--reduced .viq-intro__bob,
+.viq-intro--reduced .viq-letter,
+.viq-intro--reduced .viq-compass-ring,
+.viq-intro--reduced .viq-compass-rose {
+  animation: none;
+}
+@keyframes viq-intro-out-reduced {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Landing page entrance (kept subtle) */
+.viq-rise {
+  animation: viq-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes viq-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viq-wave,
+  .viq-rise {
+    animation: none !important;
+  }
+  .viq-intro--leaving {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing page chart (components/landing/LandingMap.tsx)              */
+/* ------------------------------------------------------------------ */
+/* Light nautical-chart look: the Esri ocean basemap, desaturated and warmed. */
+.viq-land-map.leaflet-container {
+  background: #e9eff2;
+}
+.viq-land-map .leaflet-tile-pane {
+  filter: saturate(0.5) brightness(1.07) contrast(0.9) sepia(0.12);
+}
+.viq-land-fade {
+  animation: viq-land-fade 1.4s ease-out both;
+}
+@keyframes viq-land-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Marker entrance. Applied to the icon's inner element: Leaflet positions the
+   marker element itself with transform, so only `scale` is animated here. */
+.viq-land-pop {
+  animation: viq-land-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes viq-land-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* Graticule coordinate labels. */
+.viq-grat {
+  display: inline-block;
+  font: 500 9.5px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: #71808a;
+  white-space: nowrap;
+}
+.viq-grat--lat {
+  transform: translateY(-50%);
+}
+.viq-grat--lon {
+  transform: translateX(-50%);
+}
+.viq-choke__label--left {
+  left: auto;
+  right: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viq-land-fade,
+  .viq-land-pop {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Captain's Voyage Report print layout (pages/VoyageReportPage.tsx).  */
+/* A named page, so these margins and page numbers apply only to it.   */
+/* ------------------------------------------------------------------ */
+@page voyage-report {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+  @bottom-left {
+    content: "VoyageIQ — Captain's Voyage Report · Not for navigation";
+    font: 7.5pt "Inter Variable", system-ui, sans-serif;
+    color: #71808a;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 7.5pt "Inter Variable", system-ui, sans-serif;
+    color: #71808a;
+  }
+}
+/* The app fixes html/body/#root to the viewport (overflow hidden); the report
+   scrolls in its own container on screen and flows across pages in print. */
+.viq-report-screen {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+}
+@media print {
+  html:has(.viq-report),
+  body:has(.viq-report),
+  #root:has(.viq-report) {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .viq-report-screen {
+    position: static;
+    overflow: visible;
+  }
+  .viq-report {
+    page: voyage-report;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  /* Nothing from the rest of the app (e.g. toasts) is printed with the report. */
+  body:has(.viq-report) [role='status'][aria-live] {
+    display: none !important;
+  }
+  .viq-keep,
+  .viq-report-table tr,
+  .viq-report-map {
+    break-inside: avoid;
+  }
+  .viq-report-h2 {
+    break-after: avoid;
+  }
+  .viq-report-table thead {
+    display: table-header-group;
+  }
+}
+/* The report map is a picture: no Leaflet controls beyond the attribution. */
+.viq-report-map .leaflet-control-attribution {
+  font-size: 7pt;
+}
