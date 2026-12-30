@@ -1,0 +1,65 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# VS Code / PyCharm
+.vscode/
+.idea/
+*.iml
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Large root data folder (water polygons, graph cache; too big for GitHub)
+/data/
+
+# ---------------------------------------------------------------------------
+# VoyageIQ local repository (added 2026-12-16)
+# ---------------------------------------------------------------------------
+
+# Node / frontend (frontend/.gitignore also covers these)
+node_modules/
+
+# Test, tool and generated caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Temporary files, logs and local output
+tmp/
+output/
+*.log
+*.tmp
+*.bak
+
+# Secrets and environment files (keep only the documented example)
+.env
+.env.*
+!.env.example
+
+# Generated ML datasets (CSV), extraction checkpoints and duplicate backups.
+# Regenerate with the scripts in app/ml/data/. Column descriptions
+# (*.columns.json) stay tracked.
+app/ml/data/*.csv
+app/ml/data/*.checkpoint.json
+app/ml/data/*_backup*
+
+# Without them, /route/eta still routes, but the ETA uses the baseline
+# and fuel reports "fuel_config_unavailable".
+
+# Unrelated scratch file found in the data folder (not part of VoyageIQ)
+app/ml/data/Untitled-1.html
