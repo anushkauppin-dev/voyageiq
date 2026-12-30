@@ -1,0 +1,66 @@
+{
+  "roles": {
+    "identifier": [
+      "mmsi",
+      "voyage_id",
+      "start_port",
+      "end_port",
+      "atd",
+      "start_lat",
+      "start_lon",
+      "end_lat",
+      "end_lon"
+    ],
+    "target": [
+      "actual_duration_hours",
+      "effective_speed_knots"
+    ],
+    "feature": [
+      "straight_line_km",
+      "vessel_type",
+      "month_sin",
+      "month_cos",
+      "winter",
+      "dwt",
+      "power_kw",
+      "draft_m",
+      "breadth_m",
+      "vessel_max_speed_knots",
+      "ice_class_ordinal"
+    ],
+    "do_not_use_as_feature": [
+      "ata",
+      "sailed_distance_km",
+      "avg_speed_knots",
+      "ais_observation_count",
+      "track_ratio"
+    ],
+    "vessel_raw": [
+      "raw_vessel_max_speed",
+      "raw_power",
+      "raw_dwt",
+      "raw_draft",
+      "raw_breadth",
+      "raw_iceclass"
+    ],
+    "data_quality": [
+      "characteristic_invalid",
+      "include_in_training",
+      "exclusion_reason",
+      "sparse_ais_observations",
+      "severe_overspeed",
+      "klaipeda_harbour_movement",
+      "needs_review"
+    ],
+    "evaluation": [
+      "cv_fold",
+      "chronological_holdout",
+      "departure_month"
+    ]
+  },
+  "holdout_start": "2018-09-01",
+  "n_folds": 5,
+  "seed": 42,
+  "quality_rule": "C: exclude sparse_ais_observations, severe_overspeed, klaipeda_harbour_movement",
+  "distance_basis": "straight-line WGS-84 geodesic between voyage start and end positions"
+}
