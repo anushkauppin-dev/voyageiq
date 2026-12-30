@@ -1,0 +1,120 @@
+{
+  "method_version": "fuel-eng-v1.0.0",
+  "created_utc": "2026-12-12T19:27:59+00:00",
+  "kind": "engineering_estimate (not a trained ML model)",
+  "source": "Olmer et al. (2017), ICCT, Greenhouse gas emissions from global shipping 2013-2015: Detailed methodology; following the Third IMO GHG Study 2014",
+  "profile_factor": {
+    "container": {
+      "median": 1.1038642918066885,
+      "p25": 1.0561730692769016,
+      "p75": 1.2070103368911447,
+      "n_voyages": 1262
+    },
+    "general_cargo": {
+      "median": 1.0630896687371962,
+      "p25": 1.0315573417929327,
+      "p75": 1.140775190263229,
+      "n_voyages": 6299
+    },
+    "passenger": {
+      "median": 1.126847799660795,
+      "p25": 1.0833209848769507,
+      "p75": 1.195075535894341,
+      "n_voyages": 6607
+    },
+    "ro_ro": {
+      "median": 1.0846667869824531,
+      "p25": 1.0485361109138491,
+      "p75": 1.1421219197494428,
+      "n_voyages": 1731
+    },
+    "oil_tanker": {
+      "median": 1.1038814044369083,
+      "p25": 1.047519818352124,
+      "p75": 1.2534441501067959,
+      "n_voyages": 2631
+    },
+    "_all": {
+      "median": 1.0975934340002564,
+      "p25": 1.0503685899941844,
+      "p75": 1.1826629583733475,
+      "n_voyages": 18530
+    }
+  },
+  "eta_relative_error": {
+    "ml_full": 0.1280340637855784,
+    "ml_basic": 0.12685431678548742,
+    "calibrated_baseline": 0.15584539611142803,
+    "default_speed_baseline": 0.404643814455642,
+    "source": "app/ml/reports/eta_model_evaluation.json (vessel-grouped CV, MdAPE)"
+  },
+  "calibration_region_bbox": {
+    "lat": [
+      53.889575,
+      65.75618333333334
+    ],
+    "lon": [
+      9.424515,
+      30.28886666666667
+    ]
+  },
+  "calibration_data": {
+    "file": "fuel_reference_voyages_v1.csv",
+    "voyages": 18530,
+    "vessels": 1289,
+    "period": [
+      "2017-11-01 09:22:43",
+      "2018-10-21 11:18:01"
+    ],
+    "region": "Baltic Sea"
+  },
+  "calibration_ranges": {
+    "power_kw": [
+      224.0,
+      75600.0
+    ],
+    "vessel_max_speed_knots": [
+      7.5,
+      45.0
+    ]
+  },
+  "constants": {
+    "sfoc_base_g_per_kwh": {
+      "slow_speed/distillate": 185.0,
+      "slow_speed/residual": 195.0,
+      "medium_speed/distillate": 205.0,
+      "medium_speed/residual": 215.0
+    },
+    "sfoc_curve": [
+      0.455,
+      -0.71,
+      1.28
+    ],
+    "ae_sfc_g_per_kwh": {
+      "distillate": 217.09295071740488,
+      "residual": 227.03917790622995
+    },
+    "hull_fouling": {
+      "low": 1.02,
+      "central": 1.07,
+      "high": 1.11
+    },
+    "weather": {
+      "low": 1.1,
+      "central": 1.125,
+      "high": 1.15
+    },
+    "draught_adjustment": {
+      "general_cargo": 0.8448,
+      "oil_tanker": 0.8226,
+      "chemical_tanker": 0.8483,
+      "container": 0.8689,
+      "ferry_pax_only": 0.9322,
+      "ferry_ro_pax": 0.9459,
+      "ro_ro": 0.9113,
+      "bulk_carrier": 0.7982
+    },
+    "load_cap": 0.98,
+    "me_off_below_knots": 1.0
+  }
+}

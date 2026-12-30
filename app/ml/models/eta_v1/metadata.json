@@ -1,0 +1,360 @@
+{
+  "model_version": "eta-v1.0.0",
+  "created_utc": "2026-12-10T20:59:26+00:00",
+  "target": "effective_speed_knots = straight_line_km / 1.852 / actual_duration_hours",
+  "eta_formula": "eta_hours = straight_line_km / 1.852 / predicted_effective_speed_knots",
+  "distance_basis": "straight-line WGS-84 geodesic between first and last route/voyage positions",
+  "weather_used": false,
+  "training_data": {
+    "dataset": "eta_training_dataset_v1.csv",
+    "voyages": 18605,
+    "vessels": 1307,
+    "period": [
+      "2017-11-01 09:22:43",
+      "2018-10-21 11:18:01"
+    ],
+    "quality_rule": "C",
+    "region_bbox": {
+      "lat": [
+        53.889575,
+        65.75618333333334
+      ],
+      "lon": [
+        9.424515,
+        30.28886666666667
+      ]
+    },
+    "months_present": [
+      1,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "models": {
+    "basic": {
+      "file": "eta_basic.joblib",
+      "kind": "hgb",
+      "params": {
+        "min_samples_leaf": 20,
+        "max_leaf_nodes": 15,
+        "max_iter": 400,
+        "loss": "squared_error",
+        "learning_rate": 0.06,
+        "l2_regularization": 1.0
+      },
+      "features": [
+        "straight_line_km",
+        "vessel_type",
+        "month_sin",
+        "month_cos",
+        "winter"
+      ],
+      "enabled": true,
+      "cv_development": {
+        "mae_h": 2.9678110944553415,
+        "rmse_h": 6.379438634972659,
+        "mape_pct": 17.14756243679087,
+        "mdape_pct": 13.05582418478255,
+        "r2": 0.8743154932353305,
+        "median_bias_pct": 0.6176835755291037
+      },
+      "holdout": {
+        "model": {
+          "n": 1977,
+          "mae_h": 1.7439775581798542,
+          "rmse_h": 3.5211268372509172,
+          "mape_pct": 15.070027313016718,
+          "mape_n": 1941,
+          "mdape_pct": 10.397967026172019,
+          "r2": 0.8926369830959365,
+          "median_bias_pct": -0.0672224970823658
+        },
+        "calibrated_baseline": {
+          "n": 1977,
+          "mae_h": 2.1327043446841967,
+          "rmse_h": 3.8655138058158416,
+          "mape_pct": 19.48506340923371,
+          "mape_n": 1941,
+          "mdape_pct": 15.126729939889566,
+          "r2": 0.8706084768431287,
+          "median_bias_pct": -7.5689210036595584
+        },
+        "invalid_predictions": 0
+      },
+      "best_per_kind_cv_mae_h": {
+        "calibrated": 3.5326026423,
+        "dummy": 4.7699031421,
+        "gbr": 2.9531456467,
+        "hgb": 2.9678110945,
+        "lgbm": 2.9754338521,
+        "rf": 3.0079329048
+      }
+    },
+    "full": {
+      "file": "eta_full.joblib",
+      "kind": "hgb",
+      "params": {
+        "min_samples_leaf": 100,
+        "max_leaf_nodes": 63,
+        "max_iter": 700,
+        "loss": "absolute_error",
+        "learning_rate": 0.06,
+        "l2_regularization": 5.0
+      },
+      "features": [
+        "straight_line_km",
+        "vessel_type",
+        "month_sin",
+        "month_cos",
+        "winter",
+        "dwt",
+        "power_kw",
+        "draft_m",
+        "breadth_m",
+        "vessel_max_speed_knots",
+        "ice_class_ordinal"
+      ],
+      "enabled": true,
+      "cv_development": {
+        "mae_h": 2.8591615364800735,
+        "rmse_h": 6.130645009562583,
+        "mape_pct": 16.397383449128355,
+        "mdape_pct": 12.926293759756257,
+        "r2": 0.883927548935915,
+        "median_bias_pct": 2.085747963158857
+      },
+      "holdout": {
+        "model": {
+          "n": 1977,
+          "mae_h": 1.5342141878632702,
+          "rmse_h": 3.228036597896671,
+          "mape_pct": 13.672019232766038,
+          "mape_n": 1941,
+          "mdape_pct": 8.153995194452657,
+          "r2": 0.9097664035043849,
+          "median_bias_pct": -0.6912686444517172
+        },
+        "calibrated_baseline": {
+          "n": 1977,
+          "mae_h": 2.1327043446841967,
+          "rmse_h": 3.8655138058158416,
+          "mape_pct": 19.48506340923371,
+          "mape_n": 1941,
+          "mdape_pct": 15.126729939889566,
+          "r2": 0.8706084768431287,
+          "median_bias_pct": -7.5689210036595584
+        },
+        "invalid_predictions": 0
+      },
+      "best_per_kind_cv_mae_h": {
+        "calibrated": 3.5326026423,
+        "dummy": 4.7699031421,
+        "gbr": 2.8507871371,
+        "hgb": 2.8591615365000003,
+        "lgbm": 2.8659351484,
+        "rf": 2.8777653583
+      }
+    }
+  },
+  "full_model_required_inputs": [
+    "dwt",
+    "power_kw",
+    "draft_m",
+    "breadth_m",
+    "vessel_max_speed_knots"
+  ],
+  "supported_ais_types": [
+    "CONT",
+    "GC",
+    "PAS",
+    "RORO",
+    "T"
+  ],
+  "api_to_ais_type": {
+    "container": "CONT",
+    "oil_tanker": "T",
+    "general_cargo": "GC",
+    "passenger": "PAS",
+    "ro_ro": "RORO"
+  },
+  "input_ranges": {
+    "straight_line_km": [
+      0.943147546317828,
+      1493.1205133701128
+    ],
+    "dwt": [
+      33.0,
+      194915.0
+    ],
+    "power_kw": [
+      132.0,
+      75600.0
+    ],
+    "draft_m": [
+      1.39,
+      17.0
+    ],
+    "breadth_m": [
+      6.5,
+      59.0
+    ],
+    "vessel_max_speed_knots": [
+      7.5,
+      45.0
+    ]
+  },
+  "calibrated_speed_knots": {
+    "CONT": 10.544092895530422,
+    "GC": 7.863053918584924,
+    "PAS": 13.237358781696184,
+    "RORO": 13.052173829046975,
+    "T": 7.826686708234534
+  },
+  "calibrated_baseline_cv_mae_h": 3.5326026423428987,
+  "min_valid_predicted_speed_knots": 0.5,
+  "environment": {
+    "python": "3.13.7",
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "training_config": {
+    "search": {
+      "hgb": {
+        "grid": {
+          "learning_rate": [
+            0.03,
+            0.06,
+            0.1
+          ],
+          "max_iter": [
+            200,
+            400,
+            700
+          ],
+          "max_leaf_nodes": [
+            15,
+            31,
+            63
+          ],
+          "min_samples_leaf": [
+            20,
+            50,
+            100
+          ],
+          "l2_regularization": [
+            0.0,
+            1.0,
+            5.0
+          ],
+          "loss": [
+            "squared_error",
+            "absolute_error"
+          ]
+        },
+        "n_iter": 14
+      },
+      "lgbm": {
+        "grid": {
+          "learning_rate": [
+            0.03,
+            0.06
+          ],
+          "n_estimators": [
+            300,
+            600
+          ],
+          "num_leaves": [
+            15,
+            31,
+            63
+          ],
+          "min_child_samples": [
+            20,
+            50,
+            100
+          ],
+          "reg_lambda": [
+            0.0,
+            1.0,
+            5.0
+          ],
+          "subsample": [
+            0.8,
+            1.0
+          ],
+          "subsample_freq": [
+            1
+          ],
+          "colsample_bytree": [
+            0.8,
+            1.0
+          ]
+        },
+        "n_iter": 10
+      },
+      "rf": {
+        "grid": {
+          "n_estimators": [
+            300
+          ],
+          "max_depth": [
+            null,
+            20,
+            12
+          ],
+          "min_samples_leaf": [
+            1,
+            5,
+            20
+          ],
+          "max_features": [
+            1.0,
+            0.6,
+            0.33
+          ]
+        },
+        "n_iter": 6
+      },
+      "gbr": {
+        "grid": {
+          "n_estimators": [
+            200,
+            400
+          ],
+          "learning_rate": [
+            0.05,
+            0.1
+          ],
+          "max_depth": [
+            3,
+            5
+          ],
+          "subsample": [
+            0.8,
+            1.0
+          ],
+          "min_samples_leaf": [
+            10,
+            50
+          ]
+        },
+        "n_iter": 6
+      }
+    },
+    "selection_tolerance": 0.02,
+    "preference": [
+      "hgb",
+      "gbr",
+      "rf",
+      "lgbm"
+    ],
+    "seed": 42
+  }
+}
