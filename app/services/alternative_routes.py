@@ -242,6 +242,9 @@ def calculate_route_options(origin: LonLat, destination: LonLat, refinement_leve
     if not primary.get("route_found"):
         primary.pop("debug", None)
         return {"routes": [primary], "note": None, "limitations": [], "discarded": []}
+    if primary["total_distance_km"] <= 0:
+        # Distance ratios below divide by this. Same message as POST /route/eta.
+        raise ValueError("Route distance must be greater than zero.")
 
     debug = primary.pop("debug", {}) or {}
     primary_coarse = debug.get("coarse_route") or []
