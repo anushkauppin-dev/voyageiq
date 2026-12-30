@@ -253,3 +253,37 @@ def test_signature_survives_a_json_round_trip():
     assert sig.verify_route(s, "VQ-ABC", back, 15694.31)
     assert not sig.verify_route(s, "VQ-ABD", back, 15694.31)
     assert not sig.verify_route(s, "VQ-ABC", back[:-1], 15694.31)
+
+
+# ------------------------------------------------- input and load safety
+
+def _signed_body():
+    coords = [[72.85, 18.95], [55.05, 25.0]]
+    signature = sig.sign_route("VQ-TEST", coords, 2000.0)
+    return {"voyage_id": "VQ-TEST", "route_signature": signature, "coordinates": coords,
+            "total_distance_km": 2000.0}
+
+
+def test_non_ascii_signature_is_rejected_not_an_error(weather):
+    weather()
+    post("/route/analysis", {**_signed_body(), "route_signature": "\u00e9" * 64}, expect=409)
+
+
+@pytest.mark.parametrize("path", ["/route/options", "/route/plan"])
+def test_same_origin_and_destination_is_a_client_error(weather, path):
+    weather()
+    point = {"lon": 55.05, "lat": 25.0}
+    body = {"origin": point, "destination": point, **VESSELS["planned_speed"]}
+    assert "greater than zero" in post(path, body, expect=400)["detail"]
+
+
+def test_analysis_is_refused_when_the_queue_is_full(weather, monkeypatch):
+    weather()
+    slots = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(api_routes, "_ANALYSIS_SLOTS", slots)
+    assert slots.acquire(blocking=False)                          # someone else holds the only place
+    r = client.post("/route/analysis", json=_signed_body())
+    assert r.status_code == 503 and r.headers["Retry-After"] == "10"
+    slots.release()
+    post("/route/analysis", _signed_body())
+    post("/route/analysis", _signed_body())                       # the place is given back each time
