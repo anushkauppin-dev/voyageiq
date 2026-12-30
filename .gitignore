@@ -58,8 +58,6 @@ app/ml/data/*.csv
 app/ml/data/*.checkpoint.json
 app/ml/data/*_backup*
 
-# Without them, /route/eta still routes, but the ETA uses the baseline
-# and fuel reports "fuel_config_unavailable".
 
 # Unrelated scratch file found in the data folder (not part of VoyageIQ)
 app/ml/data/Untitled-1.html
