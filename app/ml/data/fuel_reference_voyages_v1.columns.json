@@ -1,0 +1,11 @@
+{
+  "warning": "fuel_* columns are ENGINEERING ESTIMATES from fuel_method.py, not measured fuel consumption",
+  "central_assumptions": {
+    "sfoc_base_g_per_kwh": 200.0,
+    "hull_fouling": 1.07,
+    "weather": 1.125,
+    "draught_adjustment": "ICCT class mean"
+  },
+  "avg_speed_knots_sailed": "sailed track distance / duration (proxy for route distance / ETA)",
+  "profile_ratio": "fuel_profile_kg / fuel_avgspeed_kg"
+}
