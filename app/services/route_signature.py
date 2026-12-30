@@ -41,4 +41,5 @@ def sign_route(voyage_id: str, coordinates: Iterable[Sequence[float]], total_dis
 
 def verify_route(signature: str, voyage_id: str, coordinates: Iterable[Sequence[float]], total_distance_km: float) -> bool:
     expected = sign_route(voyage_id, coordinates, total_distance_km)
-    return hmac.compare_digest(str(signature or ""), expected)
+    # Compared as bytes: compare_digest raises TypeError on non-ASCII text.
+    return hmac.compare_digest(str(signature or "").encode("utf-8", "replace"), expected.encode("ascii"))

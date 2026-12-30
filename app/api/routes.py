@@ -303,6 +303,12 @@ from app.services.route_signature import sign_route, verify_route  # noqa: E402
 _ANALYSIS_WEATHER_LOCK = threading.Lock()
 _last_analysis_end = 0.0
 
+# Each request waiting for that lock occupies one of the server's shared worker threads,
+# so only a few may queue. The rest are turned away at once, leaving threads free for
+# /health, /route/plan and the other endpoints.
+ANALYSIS_MAX_QUEUED = 8
+_ANALYSIS_SLOTS = threading.BoundedSemaphore(ANALYSIS_MAX_QUEUED)
+
 _ENV_INCOMPLETE_NOTE = "Environmental snapshots are incomplete"
 
 
@@ -389,6 +395,12 @@ def analyze_route(request: RouteAnalysisRequest):
                    "another voyage, or was planned before the server restarted). Plan the route again to "
                    "load its weather.",
         )
+    if not _ANALYSIS_SLOTS.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Weather analysis is busy. Try again in a few seconds.",
+            headers={"Retry-After": "10"},
+        )
     try:
         with _ANALYSIS_WEATHER_LOCK:
             wait = OPTIONS_WEATHER_PAUSE_S - (time.monotonic() - _last_analysis_end)
@@ -411,3 +423,5 @@ def analyze_route(request: RouteAnalysisRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Route analysis internal error: {str(e)}",
         )
+    finally:
+        _ANALYSIS_SLOTS.release()
