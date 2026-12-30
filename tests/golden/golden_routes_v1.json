@@ -1,0 +1,5490 @@
+{
+ "baseline_version": 1,
+ "captured_utc": "2026-12-16T14:10:55+00:00",
+ "note": "Routing-engine outputs captured before any Intelligence Upgrade changes. computation_time_ms is excluded. Regenerate only after a reviewed routing change.",
+ "cases": {
+  "trelleborg_rostock": {
+   "description": "Short Baltic ferry crossing (ETA training region)",
+   "request": {
+    "origin": {
+     "lon": 13.157,
+     "lat": 55.375
+    },
+    "destination": {
+     "lon": 12.1,
+     "lat": 54.09
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      13.15405,
+      55.35688
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      12.10638,
+      54.19331
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       13.15405,
+       55.35688
+      ],
+      [
+       12.10638,
+       54.19331
+      ]
+     ],
+     "total_distance_km": 146.02,
+     "global_nodes_count": 2,
+     "global_edges_count": 1,
+     "regional_nodes_count": 2,
+     "regional_edges_count": 1,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_route",
+     "computation_time_ms",
+     "direct_line_of_sight",
+     "narrow_passages_preserved",
+     "refined_route"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       13.15405,
+       55.35688
+      ],
+      [
+       12.10638,
+       54.19331
+      ]
+     ],
+     "total_distance_km": 146.02,
+     "global_nodes_count": 2,
+     "global_edges_count": 1,
+     "regional_nodes_count": 2,
+     "regional_edges_count": 1,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       13.15405,
+       55.35688
+      ],
+      [
+       12.10638,
+       54.19331
+      ]
+     ],
+     "refined_route": [
+      [
+       13.15405,
+       55.35688
+      ],
+      [
+       12.10638,
+       54.19331
+      ]
+     ],
+     "direct_line_of_sight": true,
+     "narrow_passages_preserved": []
+    }
+   }
+  },
+  "helsinki_tallinn": {
+   "description": "Short Gulf of Finland crossing",
+   "request": {
+    "origin": {
+     "lon": 24.96,
+     "lat": 60.15
+    },
+    "destination": {
+     "lon": 24.77,
+     "lat": 59.45
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      24.96,
+      60.15
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      24.77,
+      59.45
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       24.96,
+       60.15
+      ],
+      [
+       24.77,
+       59.45
+      ]
+     ],
+     "total_distance_km": 78.71,
+     "global_nodes_count": 2,
+     "global_edges_count": 1,
+     "regional_nodes_count": 2,
+     "regional_edges_count": 1,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_route",
+     "computation_time_ms",
+     "direct_line_of_sight",
+     "narrow_passages_preserved",
+     "refined_route"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       24.96,
+       60.15
+      ],
+      [
+       24.77,
+       59.45
+      ]
+     ],
+     "total_distance_km": 78.71,
+     "global_nodes_count": 2,
+     "global_edges_count": 1,
+     "regional_nodes_count": 2,
+     "regional_edges_count": 1,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       24.96,
+       60.15
+      ],
+      [
+       24.77,
+       59.45
+      ]
+     ],
+     "refined_route": [
+      [
+       24.96,
+       60.15
+      ],
+      [
+       24.77,
+       59.45
+      ]
+     ],
+     "direct_line_of_sight": true,
+     "narrow_passages_preserved": []
+    }
+   }
+  },
+  "singapore_rotterdam": {
+   "description": "Asia-Europe: Malacca, Suez, Gibraltar, Dover",
+   "request": {
+    "origin": {
+     "lon": 103.85,
+     "lat": 1.25
+    },
+    "destination": {
+     "lon": 4.3,
+     "lat": 51.95
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      103.85,
+      1.25
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      4.21401,
+      52.0857
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       103.85,
+       1.25
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       102.5982,
+       1.7483
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.3982,
+       6.5483
+      ],
+      [
+       90.5982,
+       6.5483
+      ],
+      [
+       85.7982,
+       6.5483
+      ],
+      [
+       80.9982,
+       5.3483
+      ],
+      [
+       76.1982,
+       7.7483
+      ],
+      [
+       72.0,
+       10.5
+      ],
+      [
+       67.7982,
+       13.7483
+      ],
+      [
+       65.0,
+       14.0
+      ],
+      [
+       61.5,
+       14.0
+      ],
+      [
+       58.0,
+       14.0
+      ],
+      [
+       54.5,
+       14.0
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.3982,
+       25.7483
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       30.5982,
+       32.9483
+      ],
+      [
+       24.5982,
+       34.1483
+      ],
+      [
+       19.7982,
+       36.5483
+      ],
+      [
+       13.7982,
+       36.5483
+      ],
+      [
+       12.5,
+       37.5
+      ],
+      [
+       11.3982,
+       37.7483
+      ],
+      [
+       10.1982,
+       37.7483
+      ],
+      [
+       8.9982,
+       37.7483
+      ],
+      [
+       7.7982,
+       37.7483
+      ],
+      [
+       6.5982,
+       37.7483
+      ],
+      [
+       5.0,
+       37.5
+      ],
+      [
+       1.5,
+       36.8
+      ],
+      [
+       -0.6018,
+       36.5483
+      ],
+      [
+       -1.8018,
+       36.5483
+      ],
+      [
+       -3.0018,
+       36.5483
+      ],
+      [
+       -4.5,
+       36.2
+      ],
+      [
+       -5.2,
+       36.05
+      ],
+      [
+       -6.0,
+       35.95
+      ],
+      [
+       -7.8018,
+       36.5483
+      ],
+      [
+       -9.0018,
+       36.5483
+      ],
+      [
+       -10.2018,
+       41.3483
+      ],
+      [
+       -8.5,
+       45.5
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       4.214,
+       52.0857
+      ]
+     ],
+     "total_distance_km": 15760.61,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 390,
+     "regional_edges_count": 1304,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Bab-el-Mandeb Strait",
+      "English Channel & Strait of Dover",
+      "Strait of Gibraltar & Alboran Sea Corridor",
+      "Strait of Malacca & Singapore Strait",
+      "Suez Canal & Red Sea Corridor"
+     ],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       103.85,
+       1.25
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       102.5982,
+       1.7483
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.3982,
+       6.5483
+      ],
+      [
+       90.5982,
+       6.5483
+      ],
+      [
+       85.7982,
+       6.5483
+      ],
+      [
+       80.9982,
+       5.3483
+      ],
+      [
+       76.1982,
+       7.7483
+      ],
+      [
+       72.0,
+       10.5
+      ],
+      [
+       67.7982,
+       13.7483
+      ],
+      [
+       65.0,
+       14.0
+      ],
+      [
+       61.5,
+       14.0
+      ],
+      [
+       58.0,
+       14.0
+      ],
+      [
+       54.5,
+       14.0
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.3982,
+       25.7483
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       30.5982,
+       32.9483
+      ],
+      [
+       24.5982,
+       34.1483
+      ],
+      [
+       19.7982,
+       36.5483
+      ],
+      [
+       13.7982,
+       36.5483
+      ],
+      [
+       12.5,
+       37.5
+      ],
+      [
+       11.3982,
+       37.7483
+      ],
+      [
+       10.1982,
+       37.7483
+      ],
+      [
+       8.9982,
+       37.7483
+      ],
+      [
+       7.7982,
+       37.7483
+      ],
+      [
+       6.5982,
+       37.7483
+      ],
+      [
+       5.0,
+       37.5
+      ],
+      [
+       1.5,
+       36.8
+      ],
+      [
+       -0.6018,
+       36.5483
+      ],
+      [
+       -1.8018,
+       36.5483
+      ],
+      [
+       -3.0018,
+       36.5483
+      ],
+      [
+       -4.5,
+       36.2
+      ],
+      [
+       -5.2,
+       36.05
+      ],
+      [
+       -6.0,
+       35.95
+      ],
+      [
+       -7.8018,
+       36.5483
+      ],
+      [
+       -9.0018,
+       36.5483
+      ],
+      [
+       -10.2018,
+       41.3483
+      ],
+      [
+       -8.5,
+       45.5
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       4.214,
+       52.0857
+      ]
+     ],
+     "total_distance_km": 15760.61,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 390,
+     "regional_edges_count": 1304,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Bab-el-Mandeb Strait",
+      "English Channel & Strait of Dover",
+      "Strait of Gibraltar & Alboran Sea Corridor",
+      "Strait of Malacca & Singapore Strait",
+      "Suez Canal & Red Sea Corridor"
+     ],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       103.85,
+       1.25
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       102.3,
+       1.9
+      ],
+      [
+       101.4,
+       2.5
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       93.0,
+       7.0
+      ],
+      [
+       89.5,
+       7.0
+      ],
+      [
+       86.0,
+       7.0
+      ],
+      [
+       82.5,
+       3.5
+      ],
+      [
+       79.0,
+       7.0
+      ],
+      [
+       75.5,
+       7.0
+      ],
+      [
+       72.0,
+       10.5
+      ],
+      [
+       68.5,
+       14.0
+      ],
+      [
+       65.0,
+       14.0
+      ],
+      [
+       61.5,
+       14.0
+      ],
+      [
+       58.0,
+       14.0
+      ],
+      [
+       54.5,
+       14.0
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       43.35,
+       12.6
+      ],
+      [
+       43.0,
+       13.0
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.0,
+       26.5
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.545,
+       29.735
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.358,
+       30.444
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.316,
+       30.879
+      ],
+      [
+       32.31,
+       31.024
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       30.0,
+       35.0
+      ],
+      [
+       26.5,
+       31.5
+      ],
+      [
+       23.0,
+       35.0
+      ],
+      [
+       19.5,
+       35.0
+      ],
+      [
+       16.0,
+       35.0
+      ],
+      [
+       12.5,
+       37.5
+      ],
+      [
+       8.5,
+       38.0
+      ],
+      [
+       5.0,
+       37.5
+      ],
+      [
+       1.5,
+       36.8
+      ],
+      [
+       -2.0,
+       36.2
+      ],
+      [
+       -4.5,
+       36.2
+      ],
+      [
+       -5.2,
+       36.05
+      ],
+      [
+       -5.6,
+       35.95
+      ],
+      [
+       -6.0,
+       35.95
+      ],
+      [
+       -6.8,
+       36.0
+      ],
+      [
+       -8.5,
+       35.0
+      ],
+      [
+       -12.0,
+       38.5
+      ],
+      [
+       -12.0,
+       42.0
+      ],
+      [
+       -8.5,
+       45.5
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       4.214,
+       52.0857
+      ]
+     ],
+     "coarse_distance_km": 16952.95,
+     "refined_route": [
+      [
+       103.85,
+       1.25
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       102.5982,
+       1.7483
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.3982,
+       6.5483
+      ],
+      [
+       90.5982,
+       6.5483
+      ],
+      [
+       85.7982,
+       6.5483
+      ],
+      [
+       80.9982,
+       5.3483
+      ],
+      [
+       76.1982,
+       7.7483
+      ],
+      [
+       72.0,
+       10.5
+      ],
+      [
+       67.7982,
+       13.7483
+      ],
+      [
+       65.0,
+       14.0
+      ],
+      [
+       61.5,
+       14.0
+      ],
+      [
+       58.0,
+       14.0
+      ],
+      [
+       54.5,
+       14.0
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.3982,
+       25.7483
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       30.5982,
+       32.9483
+      ],
+      [
+       24.5982,
+       34.1483
+      ],
+      [
+       19.7982,
+       36.5483
+      ],
+      [
+       13.7982,
+       36.5483
+      ],
+      [
+       12.5,
+       37.5
+      ],
+      [
+       11.3982,
+       37.7483
+      ],
+      [
+       10.1982,
+       37.7483
+      ],
+      [
+       8.9982,
+       37.7483
+      ],
+      [
+       7.7982,
+       37.7483
+      ],
+      [
+       6.5982,
+       37.7483
+      ],
+      [
+       5.0,
+       37.5
+      ],
+      [
+       1.5,
+       36.8
+      ],
+      [
+       -0.6018,
+       36.5483
+      ],
+      [
+       -1.8018,
+       36.5483
+      ],
+      [
+       -3.0018,
+       36.5483
+      ],
+      [
+       -4.5,
+       36.2
+      ],
+      [
+       -5.2,
+       36.05
+      ],
+      [
+       -6.0,
+       35.95
+      ],
+      [
+       -7.8018,
+       36.5483
+      ],
+      [
+       -9.0018,
+       36.5483
+      ],
+      [
+       -10.2018,
+       41.3483
+      ],
+      [
+       -8.5,
+       45.5
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       4.214,
+       52.0857
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 390,
+     "regional_edges_count": 1304,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 15760.61,
+      "segment_count": 65,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": [
+      "Bab-el-Mandeb Strait",
+      "English Channel & Strait of Dover",
+      "Strait of Gibraltar & Alboran Sea Corridor",
+      "Strait of Malacca & Singapore Strait",
+      "Suez Canal & Red Sea Corridor"
+     ]
+    }
+   }
+  },
+  "mumbai_alexandria": {
+   "description": "Arabian Sea to Mediterranean: Bab-el-Mandeb, Suez",
+   "request": {
+    "origin": {
+     "lon": 72.85,
+     "lat": 18.95
+    },
+    "destination": {
+     "lon": 29.9,
+     "lat": 31.2
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      72.85,
+      18.95
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      29.89327,
+      31.21545
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       17.5
+      ],
+      [
+       65.0,
+       17.5
+      ],
+      [
+       60.4922,
+       16.2982
+      ],
+      [
+       55.6922,
+       16.2982
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.2922,
+       25.8982
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       31.6922,
+       31.8982
+      ],
+      [
+       30.4922,
+       31.8982
+      ],
+      [
+       29.8933,
+       31.2155
+      ]
+     ],
+     "total_distance_km": 5993.92,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 153,
+     "regional_edges_count": 503,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Bab-el-Mandeb Strait",
+      "Suez Canal & Red Sea Corridor"
+     ],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       17.5
+      ],
+      [
+       65.0,
+       17.5
+      ],
+      [
+       60.4922,
+       16.2982
+      ],
+      [
+       55.6922,
+       16.2982
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.2922,
+       25.8982
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       31.6922,
+       31.8982
+      ],
+      [
+       30.4922,
+       31.8982
+      ],
+      [
+       29.8933,
+       31.2155
+      ]
+     ],
+     "total_distance_km": 5993.92,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 153,
+     "regional_edges_count": 503,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Bab-el-Mandeb Strait",
+      "Suez Canal & Red Sea Corridor"
+     ],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       17.5
+      ],
+      [
+       65.0,
+       17.5
+      ],
+      [
+       61.5,
+       17.5
+      ],
+      [
+       58.0,
+       17.5
+      ],
+      [
+       54.5,
+       14.0
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       43.35,
+       12.6
+      ],
+      [
+       43.0,
+       13.0
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.0,
+       26.5
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.545,
+       29.735
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.358,
+       30.444
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.316,
+       30.879
+      ],
+      [
+       32.31,
+       31.024
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       30.0,
+       35.0
+      ],
+      [
+       29.8933,
+       31.2155
+      ]
+     ],
+     "coarse_distance_km": 6668.83,
+     "refined_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       17.5
+      ],
+      [
+       65.0,
+       17.5
+      ],
+      [
+       60.4922,
+       16.2982
+      ],
+      [
+       55.6922,
+       16.2982
+      ],
+      [
+       51.0,
+       14.0
+      ],
+      [
+       44.5,
+       12.1
+      ],
+      [
+       43.8,
+       12.3
+      ],
+      [
+       42.5,
+       13.8
+      ],
+      [
+       41.0,
+       16.5
+      ],
+      [
+       39.5,
+       19.5
+      ],
+      [
+       38.0,
+       22.0
+      ],
+      [
+       36.5,
+       24.5
+      ],
+      [
+       35.2922,
+       25.8982
+      ],
+      [
+       33.8,
+       27.8
+      ],
+      [
+       32.53,
+       29.5
+      ],
+      [
+       32.583,
+       30.0
+      ],
+      [
+       32.574,
+       30.045
+      ],
+      [
+       32.568,
+       30.171
+      ],
+      [
+       32.535,
+       30.234
+      ],
+      [
+       32.466,
+       30.276
+      ],
+      [
+       32.37,
+       30.405
+      ],
+      [
+       32.331,
+       30.591
+      ],
+      [
+       32.352,
+       30.681
+      ],
+      [
+       32.319,
+       30.807
+      ],
+      [
+       32.307,
+       31.174
+      ],
+      [
+       32.304,
+       31.3
+      ],
+      [
+       31.6922,
+       31.8982
+      ],
+      [
+       30.4922,
+       31.8982
+      ],
+      [
+       29.8933,
+       31.2155
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 153,
+     "regional_edges_count": 503,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 5993.92,
+      "segment_count": 29,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": [
+      "Bab-el-Mandeb Strait",
+      "Suez Canal & Red Sea Corridor"
+     ]
+    }
+   }
+  },
+  "mumbai_dubai": {
+   "description": "Arabian Sea to Persian Gulf: Strait of Hormuz",
+   "request": {
+    "origin": {
+     "lon": 72.85,
+     "lat": 18.95
+    },
+    "destination": {
+     "lon": 55.2,
+     "lat": 25.2
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      72.85,
+      18.95
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      55.2,
+      25.2
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       55.8,
+       26.4
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "total_distance_km": 2160.96,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 45,
+     "regional_edges_count": 136,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Strait of Hormuz"
+     ],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       55.8,
+       26.4
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "total_distance_km": 2160.96,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 45,
+     "regional_edges_count": 136,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Strait of Hormuz"
+     ],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.8,
+       26.0
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       55.8,
+       26.4
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "coarse_distance_km": 2161.08,
+     "refined_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       55.8,
+       26.4
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 45,
+     "regional_edges_count": 136,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 2160.96,
+      "segment_count": 6,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": [
+      "Strait of Hormuz"
+     ]
+    }
+   }
+  },
+  "mumbai_dubai_level3": {
+   "description": "Same as mumbai_dubai at the highest refinement level",
+   "request": {
+    "origin": {
+     "lon": 72.85,
+     "lat": 18.95
+    },
+    "destination": {
+     "lon": 55.2,
+     "lat": 25.2
+    },
+    "refinement_level": 3
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      72.85,
+      18.95
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      55.2,
+      25.2
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       56.1989,
+       26.3502
+      ],
+      [
+       55.7989,
+       25.9502
+      ],
+      [
+       55.3989,
+       25.5502
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "total_distance_km": 2138.13,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 347,
+     "regional_edges_count": 1217,
+     "refinement_level_reached": 3,
+     "traversed_chokepoints": [
+      "Strait of Hormuz"
+     ],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       56.1989,
+       26.3502
+      ],
+      [
+       55.7989,
+       25.9502
+      ],
+      [
+       55.3989,
+       25.5502
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "total_distance_km": 2138.13,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 347,
+     "regional_edges_count": 1217,
+     "refinement_level_reached": 3,
+     "traversed_chokepoints": [
+      "Strait of Hormuz"
+     ],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.8,
+       26.0
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       55.8,
+       26.4
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "coarse_distance_km": 2161.08,
+     "refined_route": [
+      [
+       72.85,
+       18.95
+      ],
+      [
+       68.5,
+       21.0
+      ],
+      [
+       65.0,
+       24.5
+      ],
+      [
+       57.5,
+       25.4
+      ],
+      [
+       56.45,
+       26.35
+      ],
+      [
+       56.1989,
+       26.3502
+      ],
+      [
+       55.7989,
+       25.9502
+      ],
+      [
+       55.3989,
+       25.5502
+      ],
+      [
+       55.2,
+       25.2
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 347,
+     "regional_edges_count": 1217,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 2138.13,
+      "segment_count": 8,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": [
+      "Strait of Hormuz"
+     ]
+    }
+   }
+  },
+  "shanghai_los_angeles": {
+   "description": "KNOWN ROUTING DEFECT - not a correct route: Shanghai to Los Angeles currently goes west round Cape Horn (31,799.53 km) instead of crossing the Pacific, and its first segment fails the land-crossing validation",
+   "known_defect": true,
+   "request": {
+    "origin": {
+     "lon": 121.9,
+     "lat": 30.6
+    },
+    "destination": {
+     "lon": -118.3,
+     "lat": 33.7
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      121.9,
+      30.6
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      -118.3,
+      33.7
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       121.9,
+       30.6
+      ],
+      [
+       123.4999,
+       29.9982
+      ],
+      [
+       123.4999,
+       25.1982
+      ],
+      [
+       122.2999,
+       22.7982
+      ],
+      [
+       121.0,
+       21.0
+      ],
+      [
+       117.5,
+       17.5
+      ],
+      [
+       114.0,
+       14.0
+      ],
+      [
+       110.5,
+       10.5
+      ],
+      [
+       107.0,
+       7.0
+      ],
+      [
+       105.0,
+       1.6
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       101.8999,
+       2.3982
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.8999,
+       5.9982
+      ],
+      [
+       94.6999,
+       5.9982
+      ],
+      [
+       91.0999,
+       2.3982
+      ],
+      [
+       87.4999,
+       -1.2018
+      ],
+      [
+       83.8999,
+       -4.8018
+      ],
+      [
+       80.2999,
+       -8.4018
+      ],
+      [
+       77.8999,
+       -12.0018
+      ],
+      [
+       74.2999,
+       -15.6018
+      ],
+      [
+       70.6999,
+       -19.2018
+      ],
+      [
+       67.0999,
+       -22.8018
+      ],
+      [
+       63.4999,
+       -26.4018
+      ],
+      [
+       59.8999,
+       -30.0018
+      ],
+      [
+       56.2999,
+       -33.6018
+      ],
+      [
+       52.6999,
+       -37.2018
+      ],
+      [
+       49.0999,
+       -40.8018
+      ],
+      [
+       45.4999,
+       -44.4018
+      ],
+      [
+       41.8999,
+       -48.0018
+      ],
+      [
+       38.2999,
+       -51.6018
+      ],
+      [
+       34.6999,
+       -55.2018
+      ],
+      [
+       30.0,
+       -59.5
+      ],
+      [
+       23.0,
+       -63.0
+      ],
+      [
+       13.0999,
+       -63.6018
+      ],
+      [
+       3.4999,
+       -63.6018
+      ],
+      [
+       -6.1001,
+       -63.6018
+      ],
+      [
+       -15.7001,
+       -63.6018
+      ],
+      [
+       -25.3001,
+       -63.6018
+      ],
+      [
+       -34.9001,
+       -63.6018
+      ],
+      [
+       -44.5001,
+       -63.6018
+      ],
+      [
+       -54.0,
+       -63.0
+      ],
+      [
+       -58.9001,
+       -61.2018
+      ],
+      [
+       -68.0,
+       -59.5
+      ],
+      [
+       -73.3001,
+       -55.2018
+      ],
+      [
+       -76.9001,
+       -51.6018
+      ],
+      [
+       -80.5001,
+       -48.0018
+      ],
+      [
+       -84.1001,
+       -44.4018
+      ],
+      [
+       -87.7001,
+       -40.8018
+      ],
+      [
+       -91.3001,
+       -37.2018
+      ],
+      [
+       -94.9001,
+       -33.6018
+      ],
+      [
+       -98.5001,
+       -30.0018
+      ],
+      [
+       -102.1001,
+       -26.4018
+      ],
+      [
+       -105.7001,
+       -22.8018
+      ],
+      [
+       -109.3001,
+       -19.2018
+      ],
+      [
+       -109.3001,
+       -14.4018
+      ],
+      [
+       -109.3001,
+       -9.6018
+      ],
+      [
+       -109.3001,
+       -4.8018
+      ],
+      [
+       -109.3001,
+       -0.0018
+      ],
+      [
+       -109.3001,
+       4.7982
+      ],
+      [
+       -109.3001,
+       8.3982
+      ],
+      [
+       -110.0,
+       10.5
+      ],
+      [
+       -110.0,
+       14.0
+      ],
+      [
+       -110.5001,
+       19.1982
+      ],
+      [
+       -112.9001,
+       22.7982
+      ],
+      [
+       -115.3001,
+       27.5982
+      ],
+      [
+       -116.5001,
+       29.9982
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "total_distance_km": 31799.53,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 985,
+     "regional_edges_count": 3689,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Strait of Malacca & Singapore Strait"
+     ],
+     "warnings": [
+      "Notice: Some segments were flagged during rigorous edge validation."
+     ],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       121.9,
+       30.6
+      ],
+      [
+       123.4999,
+       29.9982
+      ],
+      [
+       123.4999,
+       25.1982
+      ],
+      [
+       122.2999,
+       22.7982
+      ],
+      [
+       121.0,
+       21.0
+      ],
+      [
+       117.5,
+       17.5
+      ],
+      [
+       114.0,
+       14.0
+      ],
+      [
+       110.5,
+       10.5
+      ],
+      [
+       107.0,
+       7.0
+      ],
+      [
+       105.0,
+       1.6
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       101.8999,
+       2.3982
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.8999,
+       5.9982
+      ],
+      [
+       94.6999,
+       5.9982
+      ],
+      [
+       91.0999,
+       2.3982
+      ],
+      [
+       87.4999,
+       -1.2018
+      ],
+      [
+       83.8999,
+       -4.8018
+      ],
+      [
+       80.2999,
+       -8.4018
+      ],
+      [
+       77.8999,
+       -12.0018
+      ],
+      [
+       74.2999,
+       -15.6018
+      ],
+      [
+       70.6999,
+       -19.2018
+      ],
+      [
+       67.0999,
+       -22.8018
+      ],
+      [
+       63.4999,
+       -26.4018
+      ],
+      [
+       59.8999,
+       -30.0018
+      ],
+      [
+       56.2999,
+       -33.6018
+      ],
+      [
+       52.6999,
+       -37.2018
+      ],
+      [
+       49.0999,
+       -40.8018
+      ],
+      [
+       45.4999,
+       -44.4018
+      ],
+      [
+       41.8999,
+       -48.0018
+      ],
+      [
+       38.2999,
+       -51.6018
+      ],
+      [
+       34.6999,
+       -55.2018
+      ],
+      [
+       30.0,
+       -59.5
+      ],
+      [
+       23.0,
+       -63.0
+      ],
+      [
+       13.0999,
+       -63.6018
+      ],
+      [
+       3.4999,
+       -63.6018
+      ],
+      [
+       -6.1001,
+       -63.6018
+      ],
+      [
+       -15.7001,
+       -63.6018
+      ],
+      [
+       -25.3001,
+       -63.6018
+      ],
+      [
+       -34.9001,
+       -63.6018
+      ],
+      [
+       -44.5001,
+       -63.6018
+      ],
+      [
+       -54.0,
+       -63.0
+      ],
+      [
+       -58.9001,
+       -61.2018
+      ],
+      [
+       -68.0,
+       -59.5
+      ],
+      [
+       -73.3001,
+       -55.2018
+      ],
+      [
+       -76.9001,
+       -51.6018
+      ],
+      [
+       -80.5001,
+       -48.0018
+      ],
+      [
+       -84.1001,
+       -44.4018
+      ],
+      [
+       -87.7001,
+       -40.8018
+      ],
+      [
+       -91.3001,
+       -37.2018
+      ],
+      [
+       -94.9001,
+       -33.6018
+      ],
+      [
+       -98.5001,
+       -30.0018
+      ],
+      [
+       -102.1001,
+       -26.4018
+      ],
+      [
+       -105.7001,
+       -22.8018
+      ],
+      [
+       -109.3001,
+       -19.2018
+      ],
+      [
+       -109.3001,
+       -14.4018
+      ],
+      [
+       -109.3001,
+       -9.6018
+      ],
+      [
+       -109.3001,
+       -4.8018
+      ],
+      [
+       -109.3001,
+       -0.0018
+      ],
+      [
+       -109.3001,
+       4.7982
+      ],
+      [
+       -109.3001,
+       8.3982
+      ],
+      [
+       -110.0,
+       10.5
+      ],
+      [
+       -110.0,
+       14.0
+      ],
+      [
+       -110.5001,
+       19.1982
+      ],
+      [
+       -112.9001,
+       22.7982
+      ],
+      [
+       -115.3001,
+       27.5982
+      ],
+      [
+       -116.5001,
+       29.9982
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "total_distance_km": 31799.53,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 985,
+     "regional_edges_count": 3689,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "Strait of Malacca & Singapore Strait"
+     ],
+     "warnings": [
+      "Notice: Some segments were flagged during rigorous edge validation."
+     ],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       121.9,
+       30.6
+      ],
+      [
+       124.5,
+       31.5
+      ],
+      [
+       124.5,
+       28.0
+      ],
+      [
+       124.5,
+       24.5
+      ],
+      [
+       121.0,
+       21.0
+      ],
+      [
+       117.5,
+       17.5
+      ],
+      [
+       114.0,
+       14.0
+      ],
+      [
+       110.5,
+       10.5
+      ],
+      [
+       107.0,
+       7.0
+      ],
+      [
+       105.0,
+       1.6
+      ],
+      [
+       104.3,
+       1.3
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       102.3,
+       1.9
+      ],
+      [
+       101.4,
+       2.5
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       96.5,
+       7.0
+      ],
+      [
+       93.0,
+       3.5
+      ],
+      [
+       89.5,
+       0.0
+      ],
+      [
+       86.0,
+       -3.5
+      ],
+      [
+       82.5,
+       -7.0
+      ],
+      [
+       79.0,
+       -10.5
+      ],
+      [
+       75.5,
+       -14.0
+      ],
+      [
+       72.0,
+       -17.5
+      ],
+      [
+       68.5,
+       -21.0
+      ],
+      [
+       65.0,
+       -24.5
+      ],
+      [
+       61.5,
+       -28.0
+      ],
+      [
+       58.0,
+       -31.5
+      ],
+      [
+       54.5,
+       -35.0
+      ],
+      [
+       51.0,
+       -38.5
+      ],
+      [
+       47.5,
+       -42.0
+      ],
+      [
+       44.0,
+       -45.5
+      ],
+      [
+       40.5,
+       -49.0
+      ],
+      [
+       37.0,
+       -52.5
+      ],
+      [
+       33.5,
+       -56.0
+      ],
+      [
+       30.0,
+       -59.5
+      ],
+      [
+       26.5,
+       -63.0
+      ],
+      [
+       23.0,
+       -63.0
+      ],
+      [
+       19.5,
+       -63.0
+      ],
+      [
+       16.0,
+       -63.0
+      ],
+      [
+       12.5,
+       -63.0
+      ],
+      [
+       9.0,
+       -63.0
+      ],
+      [
+       5.5,
+       -63.0
+      ],
+      [
+       2.0,
+       -63.0
+      ],
+      [
+       -1.5,
+       -63.0
+      ],
+      [
+       -5.0,
+       -63.0
+      ],
+      [
+       -8.5,
+       -63.0
+      ],
+      [
+       -12.0,
+       -63.0
+      ],
+      [
+       -15.5,
+       -63.0
+      ],
+      [
+       -19.0,
+       -63.0
+      ],
+      [
+       -22.5,
+       -63.0
+      ],
+      [
+       -26.0,
+       -63.0
+      ],
+      [
+       -29.5,
+       -63.0
+      ],
+      [
+       -33.0,
+       -63.0
+      ],
+      [
+       -36.5,
+       -63.0
+      ],
+      [
+       -40.0,
+       -63.0
+      ],
+      [
+       -43.5,
+       -63.0
+      ],
+      [
+       -47.0,
+       -63.0
+      ],
+      [
+       -50.5,
+       -63.0
+      ],
+      [
+       -54.0,
+       -63.0
+      ],
+      [
+       -57.5,
+       -59.5
+      ],
+      [
+       -61.0,
+       -59.5
+      ],
+      [
+       -64.5,
+       -59.5
+      ],
+      [
+       -68.0,
+       -59.5
+      ],
+      [
+       -71.5,
+       -59.5
+      ],
+      [
+       -75.0,
+       -56.0
+      ],
+      [
+       -78.5,
+       -52.5
+      ],
+      [
+       -82.0,
+       -49.0
+      ],
+      [
+       -85.5,
+       -45.5
+      ],
+      [
+       -89.0,
+       -42.0
+      ],
+      [
+       -92.5,
+       -38.5
+      ],
+      [
+       -96.0,
+       -35.0
+      ],
+      [
+       -99.5,
+       -31.5
+      ],
+      [
+       -103.0,
+       -28.0
+      ],
+      [
+       -106.5,
+       -24.5
+      ],
+      [
+       -110.0,
+       -21.0
+      ],
+      [
+       -110.0,
+       -17.5
+      ],
+      [
+       -110.0,
+       -14.0
+      ],
+      [
+       -110.0,
+       -10.5
+      ],
+      [
+       -110.0,
+       -7.0
+      ],
+      [
+       -110.0,
+       -3.5
+      ],
+      [
+       -110.0,
+       0.0
+      ],
+      [
+       -110.0,
+       3.5
+      ],
+      [
+       -110.0,
+       7.0
+      ],
+      [
+       -110.0,
+       10.5
+      ],
+      [
+       -110.0,
+       14.0
+      ],
+      [
+       -110.0,
+       17.5
+      ],
+      [
+       -110.0,
+       21.0
+      ],
+      [
+       -113.5,
+       24.5
+      ],
+      [
+       -117.0,
+       28.0
+      ],
+      [
+       -117.0,
+       31.5
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "coarse_distance_km": 32747.77,
+     "refined_route": [
+      [
+       121.9,
+       30.6
+      ],
+      [
+       123.4999,
+       29.9982
+      ],
+      [
+       123.4999,
+       25.1982
+      ],
+      [
+       122.2999,
+       22.7982
+      ],
+      [
+       121.0,
+       21.0
+      ],
+      [
+       117.5,
+       17.5
+      ],
+      [
+       114.0,
+       14.0
+      ],
+      [
+       110.5,
+       10.5
+      ],
+      [
+       107.0,
+       7.0
+      ],
+      [
+       105.0,
+       1.6
+      ],
+      [
+       103.75,
+       1.15
+      ],
+      [
+       103.5,
+       1.25
+      ],
+      [
+       101.8999,
+       2.3982
+      ],
+      [
+       100.5,
+       3.2
+      ],
+      [
+       99.0,
+       4.3
+      ],
+      [
+       97.5,
+       5.5
+      ],
+      [
+       95.8999,
+       5.9982
+      ],
+      [
+       94.6999,
+       5.9982
+      ],
+      [
+       91.0999,
+       2.3982
+      ],
+      [
+       87.4999,
+       -1.2018
+      ],
+      [
+       83.8999,
+       -4.8018
+      ],
+      [
+       80.2999,
+       -8.4018
+      ],
+      [
+       77.8999,
+       -12.0018
+      ],
+      [
+       74.2999,
+       -15.6018
+      ],
+      [
+       70.6999,
+       -19.2018
+      ],
+      [
+       67.0999,
+       -22.8018
+      ],
+      [
+       63.4999,
+       -26.4018
+      ],
+      [
+       59.8999,
+       -30.0018
+      ],
+      [
+       56.2999,
+       -33.6018
+      ],
+      [
+       52.6999,
+       -37.2018
+      ],
+      [
+       49.0999,
+       -40.8018
+      ],
+      [
+       45.4999,
+       -44.4018
+      ],
+      [
+       41.8999,
+       -48.0018
+      ],
+      [
+       38.2999,
+       -51.6018
+      ],
+      [
+       34.6999,
+       -55.2018
+      ],
+      [
+       30.0,
+       -59.5
+      ],
+      [
+       23.0,
+       -63.0
+      ],
+      [
+       13.0999,
+       -63.6018
+      ],
+      [
+       3.4999,
+       -63.6018
+      ],
+      [
+       -6.1001,
+       -63.6018
+      ],
+      [
+       -15.7001,
+       -63.6018
+      ],
+      [
+       -25.3001,
+       -63.6018
+      ],
+      [
+       -34.9001,
+       -63.6018
+      ],
+      [
+       -44.5001,
+       -63.6018
+      ],
+      [
+       -54.0,
+       -63.0
+      ],
+      [
+       -58.9001,
+       -61.2018
+      ],
+      [
+       -68.0,
+       -59.5
+      ],
+      [
+       -73.3001,
+       -55.2018
+      ],
+      [
+       -76.9001,
+       -51.6018
+      ],
+      [
+       -80.5001,
+       -48.0018
+      ],
+      [
+       -84.1001,
+       -44.4018
+      ],
+      [
+       -87.7001,
+       -40.8018
+      ],
+      [
+       -91.3001,
+       -37.2018
+      ],
+      [
+       -94.9001,
+       -33.6018
+      ],
+      [
+       -98.5001,
+       -30.0018
+      ],
+      [
+       -102.1001,
+       -26.4018
+      ],
+      [
+       -105.7001,
+       -22.8018
+      ],
+      [
+       -109.3001,
+       -19.2018
+      ],
+      [
+       -109.3001,
+       -14.4018
+      ],
+      [
+       -109.3001,
+       -9.6018
+      ],
+      [
+       -109.3001,
+       -4.8018
+      ],
+      [
+       -109.3001,
+       -0.0018
+      ],
+      [
+       -109.3001,
+       4.7982
+      ],
+      [
+       -109.3001,
+       8.3982
+      ],
+      [
+       -110.0,
+       10.5
+      ],
+      [
+       -110.0,
+       14.0
+      ],
+      [
+       -110.5001,
+       19.1982
+      ],
+      [
+       -112.9001,
+       22.7982
+      ],
+      [
+       -115.3001,
+       27.5982
+      ],
+      [
+       -116.5001,
+       29.9982
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 985,
+     "regional_edges_count": 3689,
+     "validation_report": {
+      "is_valid": false,
+      "total_distance_km": 31799.53,
+      "segment_count": 70,
+      "invalid_segments": [
+       {
+        "segment_index": 0,
+        "from_coord": [
+         121.9,
+         30.6
+        ],
+        "to_coord": [
+         123.4999,
+         29.9982
+        ],
+        "distance_km": 167.74,
+        "reason": "Segment traverses land or unnavigable area."
+       }
+      ],
+      "error": "1 segment(s) cross land."
+     },
+     "narrow_passages_preserved": [
+      "Strait of Malacca & Singapore Strait"
+     ]
+    }
+   }
+  },
+  "rotterdam_new_york": {
+   "description": "Trans-Atlantic crossing through the English Channel",
+   "request": {
+    "origin": {
+     "lon": 4.3,
+     "lat": 51.95
+    },
+    "destination": {
+     "lon": -74.05,
+     "lat": 40.65
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      4.21401,
+      52.0857
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      -74.05,
+      40.65
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       4.214,
+       52.0857
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -15.5,
+       49.0
+      ],
+      [
+       -22.5,
+       49.0
+      ],
+      [
+       -29.5,
+       49.0
+      ],
+      [
+       -36.5,
+       49.0
+      ],
+      [
+       -43.5,
+       49.0
+      ],
+      [
+       -50.6509,
+       47.5983
+      ],
+      [
+       -55.4509,
+       45.1983
+      ],
+      [
+       -61.0,
+       42.0
+      ],
+      [
+       -66.2509,
+       39.1983
+      ],
+      [
+       -72.2509,
+       39.1983
+      ],
+      [
+       -73.4509,
+       39.1983
+      ],
+      [
+       -74.05,
+       40.65
+      ]
+     ],
+     "total_distance_km": 6449.11,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 233,
+     "regional_edges_count": 838,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "English Channel & Strait of Dover"
+     ],
+     "warnings": [],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       4.214,
+       52.0857
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -15.5,
+       49.0
+      ],
+      [
+       -22.5,
+       49.0
+      ],
+      [
+       -29.5,
+       49.0
+      ],
+      [
+       -36.5,
+       49.0
+      ],
+      [
+       -43.5,
+       49.0
+      ],
+      [
+       -50.6509,
+       47.5983
+      ],
+      [
+       -55.4509,
+       45.1983
+      ],
+      [
+       -61.0,
+       42.0
+      ],
+      [
+       -66.2509,
+       39.1983
+      ],
+      [
+       -72.2509,
+       39.1983
+      ],
+      [
+       -73.4509,
+       39.1983
+      ],
+      [
+       -74.05,
+       40.65
+      ]
+     ],
+     "total_distance_km": 6449.11,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 233,
+     "regional_edges_count": 838,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [
+      "English Channel & Strait of Dover"
+     ],
+     "warnings": [],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       4.214,
+       52.0857
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -15.5,
+       49.0
+      ],
+      [
+       -19.0,
+       49.0
+      ],
+      [
+       -22.5,
+       49.0
+      ],
+      [
+       -26.0,
+       49.0
+      ],
+      [
+       -29.5,
+       49.0
+      ],
+      [
+       -33.0,
+       49.0
+      ],
+      [
+       -36.5,
+       49.0
+      ],
+      [
+       -40.0,
+       49.0
+      ],
+      [
+       -43.5,
+       49.0
+      ],
+      [
+       -47.0,
+       49.0
+      ],
+      [
+       -50.5,
+       49.0
+      ],
+      [
+       -54.0,
+       45.5
+      ],
+      [
+       -57.5,
+       45.5
+      ],
+      [
+       -61.0,
+       42.0
+      ],
+      [
+       -64.5,
+       42.0
+      ],
+      [
+       -68.0,
+       38.5
+      ],
+      [
+       -71.5,
+       35.0
+      ],
+      [
+       -74.05,
+       40.65
+      ]
+     ],
+     "coarse_distance_km": 7217.08,
+     "refined_route": [
+      [
+       4.214,
+       52.0857
+      ],
+      [
+       -0.5,
+       50.3
+      ],
+      [
+       -2.5,
+       50.0
+      ],
+      [
+       -4.5,
+       49.5
+      ],
+      [
+       -15.5,
+       49.0
+      ],
+      [
+       -22.5,
+       49.0
+      ],
+      [
+       -29.5,
+       49.0
+      ],
+      [
+       -36.5,
+       49.0
+      ],
+      [
+       -43.5,
+       49.0
+      ],
+      [
+       -50.6509,
+       47.5983
+      ],
+      [
+       -55.4509,
+       45.1983
+      ],
+      [
+       -61.0,
+       42.0
+      ],
+      [
+       -66.2509,
+       39.1983
+      ],
+      [
+       -72.2509,
+       39.1983
+      ],
+      [
+       -73.4509,
+       39.1983
+      ],
+      [
+       -74.05,
+       40.65
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 233,
+     "regional_edges_count": 838,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 6449.11,
+      "segment_count": 15,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": [
+      "English Channel & Strait of Dover"
+     ]
+    }
+   }
+  },
+  "new_york_los_angeles": {
+   "description": "Atlantic to Pacific: Panama unsupported, warning expected",
+   "request": {
+    "origin": {
+     "lon": -74.05,
+     "lat": 40.65
+    },
+    "destination": {
+     "lon": -118.3,
+     "lat": 33.7
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      -74.05,
+      40.65
+     ],
+     "on_water": true
+    },
+    "destination": {
+     "point": [
+      -118.3,
+      33.7
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       -74.05,
+       40.65
+      ],
+      [
+       -71.5,
+       35.0
+      ],
+      [
+       -67.3001,
+       30.9982
+      ],
+      [
+       -63.7001,
+       27.3982
+      ],
+      [
+       -60.1001,
+       23.7982
+      ],
+      [
+       -56.5001,
+       20.1982
+      ],
+      [
+       -54.0,
+       17.5
+      ],
+      [
+       -51.7001,
+       14.1982
+      ],
+      [
+       -48.1001,
+       10.5982
+      ],
+      [
+       -44.5001,
+       6.9982
+      ],
+      [
+       -40.9001,
+       3.3982
+      ],
+      [
+       -38.5001,
+       -0.2018
+      ],
+      [
+       -36.5,
+       -3.5
+      ],
+      [
+       -33.7001,
+       -7.4018
+      ],
+      [
+       -33.7001,
+       -12.2018
+      ],
+      [
+       -33.7001,
+       -17.0018
+      ],
+      [
+       -33.7001,
+       -21.8018
+      ],
+      [
+       -33.7001,
+       -26.6018
+      ],
+      [
+       -36.1001,
+       -30.2018
+      ],
+      [
+       -38.5001,
+       -33.8018
+      ],
+      [
+       -42.1001,
+       -37.4018
+      ],
+      [
+       -45.7001,
+       -41.0018
+      ],
+      [
+       -49.3001,
+       -44.6018
+      ],
+      [
+       -52.9001,
+       -48.2018
+      ],
+      [
+       -57.5,
+       -52.5
+      ],
+      [
+       -64.5,
+       -56.0
+      ],
+      [
+       -71.5,
+       -56.0
+      ],
+      [
+       -76.9001,
+       -51.8018
+      ],
+      [
+       -80.5001,
+       -48.2018
+      ],
+      [
+       -84.1001,
+       -44.6018
+      ],
+      [
+       -87.7001,
+       -41.0018
+      ],
+      [
+       -91.3001,
+       -37.4018
+      ],
+      [
+       -94.9001,
+       -33.8018
+      ],
+      [
+       -98.5001,
+       -30.2018
+      ],
+      [
+       -102.1001,
+       -26.6018
+      ],
+      [
+       -105.7001,
+       -23.0018
+      ],
+      [
+       -109.3001,
+       -19.4018
+      ],
+      [
+       -110.0,
+       -17.5
+      ],
+      [
+       -110.0,
+       -14.0
+      ],
+      [
+       -110.0,
+       -10.5
+      ],
+      [
+       -110.0,
+       -7.0
+      ],
+      [
+       -110.0,
+       -3.5
+      ],
+      [
+       -110.5001,
+       0.9982
+      ],
+      [
+       -110.5001,
+       5.7982
+      ],
+      [
+       -110.5001,
+       10.5982
+      ],
+      [
+       -110.5001,
+       15.3982
+      ],
+      [
+       -110.5001,
+       20.1982
+      ],
+      [
+       -113.5,
+       24.5
+      ],
+      [
+       -115.3001,
+       27.3982
+      ],
+      [
+       -117.0,
+       31.5
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "total_distance_km": 24799.41,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 669,
+     "regional_edges_count": 2470,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [
+      "Notice: Direct transit through Panama Canal is not supported by the ocean polygon dataset because freshwater inland locks/lakes are not resolved. Routes between Atlantic and Pacific must navigate around South America (Strait of Magellan / Cape Horn) or alternative oceanic corridors."
+     ],
+     "error_detail": null
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [
+     "coarse_distance_km",
+     "coarse_route",
+     "computation_time_ms",
+     "global_edges_count",
+     "global_nodes_count",
+     "narrow_passages_preserved",
+     "refined_route",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "validation_report"
+    ],
+    "body": {
+     "route_found": true,
+     "coordinates": [
+      [
+       -74.05,
+       40.65
+      ],
+      [
+       -71.5,
+       35.0
+      ],
+      [
+       -67.3001,
+       30.9982
+      ],
+      [
+       -63.7001,
+       27.3982
+      ],
+      [
+       -60.1001,
+       23.7982
+      ],
+      [
+       -56.5001,
+       20.1982
+      ],
+      [
+       -54.0,
+       17.5
+      ],
+      [
+       -51.7001,
+       14.1982
+      ],
+      [
+       -48.1001,
+       10.5982
+      ],
+      [
+       -44.5001,
+       6.9982
+      ],
+      [
+       -40.9001,
+       3.3982
+      ],
+      [
+       -38.5001,
+       -0.2018
+      ],
+      [
+       -36.5,
+       -3.5
+      ],
+      [
+       -33.7001,
+       -7.4018
+      ],
+      [
+       -33.7001,
+       -12.2018
+      ],
+      [
+       -33.7001,
+       -17.0018
+      ],
+      [
+       -33.7001,
+       -21.8018
+      ],
+      [
+       -33.7001,
+       -26.6018
+      ],
+      [
+       -36.1001,
+       -30.2018
+      ],
+      [
+       -38.5001,
+       -33.8018
+      ],
+      [
+       -42.1001,
+       -37.4018
+      ],
+      [
+       -45.7001,
+       -41.0018
+      ],
+      [
+       -49.3001,
+       -44.6018
+      ],
+      [
+       -52.9001,
+       -48.2018
+      ],
+      [
+       -57.5,
+       -52.5
+      ],
+      [
+       -64.5,
+       -56.0
+      ],
+      [
+       -71.5,
+       -56.0
+      ],
+      [
+       -76.9001,
+       -51.8018
+      ],
+      [
+       -80.5001,
+       -48.2018
+      ],
+      [
+       -84.1001,
+       -44.6018
+      ],
+      [
+       -87.7001,
+       -41.0018
+      ],
+      [
+       -91.3001,
+       -37.4018
+      ],
+      [
+       -94.9001,
+       -33.8018
+      ],
+      [
+       -98.5001,
+       -30.2018
+      ],
+      [
+       -102.1001,
+       -26.6018
+      ],
+      [
+       -105.7001,
+       -23.0018
+      ],
+      [
+       -109.3001,
+       -19.4018
+      ],
+      [
+       -110.0,
+       -17.5
+      ],
+      [
+       -110.0,
+       -14.0
+      ],
+      [
+       -110.0,
+       -10.5
+      ],
+      [
+       -110.0,
+       -7.0
+      ],
+      [
+       -110.0,
+       -3.5
+      ],
+      [
+       -110.5001,
+       0.9982
+      ],
+      [
+       -110.5001,
+       5.7982
+      ],
+      [
+       -110.5001,
+       10.5982
+      ],
+      [
+       -110.5001,
+       15.3982
+      ],
+      [
+       -110.5001,
+       20.1982
+      ],
+      [
+       -113.5,
+       24.5
+      ],
+      [
+       -115.3001,
+       27.3982
+      ],
+      [
+       -117.0,
+       31.5
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "total_distance_km": 24799.41,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 669,
+     "regional_edges_count": 2470,
+     "refinement_level_reached": 1,
+     "traversed_chokepoints": [],
+     "warnings": [
+      "Notice: Direct transit through Panama Canal is not supported by the ocean polygon dataset because freshwater inland locks/lakes are not resolved. Routes between Atlantic and Pacific must navigate around South America (Strait of Magellan / Cape Horn) or alternative oceanic corridors."
+     ],
+     "error_detail": null
+    },
+    "debug": {
+     "coarse_route": [
+      [
+       -74.05,
+       40.65
+      ],
+      [
+       -71.5,
+       35.0
+      ],
+      [
+       -68.0,
+       31.5
+      ],
+      [
+       -64.5,
+       28.0
+      ],
+      [
+       -61.0,
+       24.5
+      ],
+      [
+       -57.5,
+       21.0
+      ],
+      [
+       -54.0,
+       17.5
+      ],
+      [
+       -50.5,
+       14.0
+      ],
+      [
+       -47.0,
+       10.5
+      ],
+      [
+       -43.5,
+       7.0
+      ],
+      [
+       -40.0,
+       3.5
+      ],
+      [
+       -40.0,
+       0.0
+      ],
+      [
+       -36.5,
+       -3.5
+      ],
+      [
+       -33.0,
+       -7.0
+      ],
+      [
+       -33.0,
+       -10.5
+      ],
+      [
+       -33.0,
+       -14.0
+      ],
+      [
+       -33.0,
+       -17.5
+      ],
+      [
+       -33.0,
+       -21.0
+      ],
+      [
+       -33.0,
+       -24.5
+      ],
+      [
+       -33.0,
+       -28.0
+      ],
+      [
+       -36.5,
+       -31.5
+      ],
+      [
+       -40.0,
+       -35.0
+      ],
+      [
+       -43.5,
+       -38.5
+      ],
+      [
+       -47.0,
+       -42.0
+      ],
+      [
+       -50.5,
+       -45.5
+      ],
+      [
+       -54.0,
+       -49.0
+      ],
+      [
+       -57.5,
+       -52.5
+      ],
+      [
+       -61.0,
+       -56.0
+      ],
+      [
+       -64.5,
+       -56.0
+      ],
+      [
+       -68.0,
+       -56.0
+      ],
+      [
+       -71.5,
+       -56.0
+      ],
+      [
+       -75.0,
+       -56.0
+      ],
+      [
+       -78.5,
+       -52.5
+      ],
+      [
+       -82.0,
+       -49.0
+      ],
+      [
+       -85.5,
+       -45.5
+      ],
+      [
+       -89.0,
+       -42.0
+      ],
+      [
+       -92.5,
+       -38.5
+      ],
+      [
+       -96.0,
+       -35.0
+      ],
+      [
+       -99.5,
+       -31.5
+      ],
+      [
+       -103.0,
+       -28.0
+      ],
+      [
+       -106.5,
+       -24.5
+      ],
+      [
+       -110.0,
+       -21.0
+      ],
+      [
+       -110.0,
+       -17.5
+      ],
+      [
+       -110.0,
+       -14.0
+      ],
+      [
+       -110.0,
+       -10.5
+      ],
+      [
+       -110.0,
+       -7.0
+      ],
+      [
+       -110.0,
+       -3.5
+      ],
+      [
+       -110.0,
+       0.0
+      ],
+      [
+       -110.0,
+       3.5
+      ],
+      [
+       -110.0,
+       7.0
+      ],
+      [
+       -110.0,
+       10.5
+      ],
+      [
+       -110.0,
+       14.0
+      ],
+      [
+       -110.0,
+       17.5
+      ],
+      [
+       -110.0,
+       21.0
+      ],
+      [
+       -113.5,
+       24.5
+      ],
+      [
+       -117.0,
+       28.0
+      ],
+      [
+       -117.0,
+       31.5
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "coarse_distance_km": 25284.51,
+     "refined_route": [
+      [
+       -74.05,
+       40.65
+      ],
+      [
+       -71.5,
+       35.0
+      ],
+      [
+       -67.3001,
+       30.9982
+      ],
+      [
+       -63.7001,
+       27.3982
+      ],
+      [
+       -60.1001,
+       23.7982
+      ],
+      [
+       -56.5001,
+       20.1982
+      ],
+      [
+       -54.0,
+       17.5
+      ],
+      [
+       -51.7001,
+       14.1982
+      ],
+      [
+       -48.1001,
+       10.5982
+      ],
+      [
+       -44.5001,
+       6.9982
+      ],
+      [
+       -40.9001,
+       3.3982
+      ],
+      [
+       -38.5001,
+       -0.2018
+      ],
+      [
+       -36.5,
+       -3.5
+      ],
+      [
+       -33.7001,
+       -7.4018
+      ],
+      [
+       -33.7001,
+       -12.2018
+      ],
+      [
+       -33.7001,
+       -17.0018
+      ],
+      [
+       -33.7001,
+       -21.8018
+      ],
+      [
+       -33.7001,
+       -26.6018
+      ],
+      [
+       -36.1001,
+       -30.2018
+      ],
+      [
+       -38.5001,
+       -33.8018
+      ],
+      [
+       -42.1001,
+       -37.4018
+      ],
+      [
+       -45.7001,
+       -41.0018
+      ],
+      [
+       -49.3001,
+       -44.6018
+      ],
+      [
+       -52.9001,
+       -48.2018
+      ],
+      [
+       -57.5,
+       -52.5
+      ],
+      [
+       -64.5,
+       -56.0
+      ],
+      [
+       -71.5,
+       -56.0
+      ],
+      [
+       -76.9001,
+       -51.8018
+      ],
+      [
+       -80.5001,
+       -48.2018
+      ],
+      [
+       -84.1001,
+       -44.6018
+      ],
+      [
+       -87.7001,
+       -41.0018
+      ],
+      [
+       -91.3001,
+       -37.4018
+      ],
+      [
+       -94.9001,
+       -33.8018
+      ],
+      [
+       -98.5001,
+       -30.2018
+      ],
+      [
+       -102.1001,
+       -26.6018
+      ],
+      [
+       -105.7001,
+       -23.0018
+      ],
+      [
+       -109.3001,
+       -19.4018
+      ],
+      [
+       -110.0,
+       -17.5
+      ],
+      [
+       -110.0,
+       -14.0
+      ],
+      [
+       -110.0,
+       -10.5
+      ],
+      [
+       -110.0,
+       -7.0
+      ],
+      [
+       -110.0,
+       -3.5
+      ],
+      [
+       -110.5001,
+       0.9982
+      ],
+      [
+       -110.5001,
+       5.7982
+      ],
+      [
+       -110.5001,
+       10.5982
+      ],
+      [
+       -110.5001,
+       15.3982
+      ],
+      [
+       -110.5001,
+       20.1982
+      ],
+      [
+       -113.5,
+       24.5
+      ],
+      [
+       -115.3001,
+       27.3982
+      ],
+      [
+       -117.0,
+       31.5
+      ],
+      [
+       -118.3,
+       33.7
+      ]
+     ],
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 669,
+     "regional_edges_count": 2470,
+     "validation_report": {
+      "is_valid": true,
+      "total_distance_km": 24799.41,
+      "segment_count": 50,
+      "invalid_segments": [],
+      "error": null
+     },
+     "narrow_passages_preserved": []
+    }
+   }
+  },
+  "paris_inland_failure": {
+   "description": "Inland origin (Paris): route must be refused",
+   "request": {
+    "origin": {
+     "lon": 2.35,
+     "lat": 48.86
+    },
+    "destination": {
+     "lon": 4.3,
+     "lat": 51.95
+    },
+    "refinement_level": 1
+   },
+   "snapping": {
+    "origin": {
+     "point": [
+      2.35,
+      48.86
+     ],
+     "on_water": false
+    },
+    "destination": {
+     "point": [
+      4.21401,
+      52.0857
+     ],
+     "on_water": true
+    }
+   },
+   "route": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "body": {
+     "route_found": false,
+     "coordinates": [],
+     "total_distance_km": 0.0,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 0,
+     "regional_edges_count": 0,
+     "refinement_level_reached": 0,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": "Origin coordinate is situated inland and could not be mapped to navigable water."
+    }
+   },
+   "route_debug": {
+    "status_code": 200,
+    "fields": [
+     "coordinates",
+     "debug",
+     "error_detail",
+     "global_edges_count",
+     "global_nodes_count",
+     "refinement_level_reached",
+     "regional_edges_count",
+     "regional_nodes_count",
+     "route_found",
+     "total_distance_km",
+     "traversed_chokepoints",
+     "warnings"
+    ],
+    "debug_fields": [],
+    "body": {
+     "route_found": false,
+     "coordinates": [],
+     "total_distance_km": 0.0,
+     "global_nodes_count": 3116,
+     "global_edges_count": 10718,
+     "regional_nodes_count": 0,
+     "regional_edges_count": 0,
+     "refinement_level_reached": 0,
+     "traversed_chokepoints": [],
+     "warnings": [],
+     "error_detail": "Origin coordinate is situated inland and could not be mapped to navigable water."
+    },
+    "debug": {}
+   }
+  }
+ }
+}
