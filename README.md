@@ -21,7 +21,7 @@
 
 This copy adds ML arrival time (ETA) and fuel estimates to the routing engine. The frontend is in `frontend/`; it needs Node.js 20.19 or newer (or 22.12 or newer). See [frontend/README.md](frontend/README.md).
 
-1. Clone this repository: `git clone https://github.com/anushkauppin-dev/voyageiq.git` (use this instead of the address in step 1 below).
+1. Clone this repository: `git clone https://github.com/anushkauppin-dev/VoyageIQ.git` (use this instead of the address in step 1 below).
 2. Download the water polygons as described in step 2 below. Do not commit the `data/` folder.
 3. Set up Python 3.13. In Windows Command Prompt:
    ```bat

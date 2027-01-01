@@ -13,14 +13,14 @@ consumption and not a trained ML prediction.
 Backend, from the project root:
 
 ```cmd
-cd voyageiq
+cd VoyageIQ
 .venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Frontend, in a second terminal:
 
 ```cmd
-cd voyageiq\frontend
+cd VoyageIQ\frontend
 npm install
 npm run dev
 ```
