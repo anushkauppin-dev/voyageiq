@@ -17,6 +17,39 @@
 
 ---
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/landing.png" alt="VoyageIQ landing page with a sample route from Singapore to Rotterdam" width="900" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/planner.png" alt="Route planner showing a route from Singapore to Rotterdam on a 2D map" /></td>
+    <td width="50%"><img src="docs/screenshots/globe.png" alt="The same route on the 3D globe with sea-floor relief" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Route planner</b>: Singapore → Rotterdam with chokepoints</td>
+    <td align="center"><b>3D globe</b>: the same route with sea-floor relief</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/eta.png" alt="ETA analytics showing a machine learning prediction for Trelleborg to Rostock" /></td>
+    <td><img src="docs/screenshots/fuel.png" alt="Fuel analysis showing an engineering estimate with uncertainty ranges" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Arrival time</b>: ML prediction, Trelleborg → Rostock</td>
+    <td align="center"><b>Fuel</b>: engineering estimate, not measured consumption</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Dashboard with voyage totals and a global route overview" width="900" />
+</p>
+
+<sub>Screenshots use sample voyages. Maps © Esri and its data providers; 3D terrain from AWS Terrain Tiles (NOAA ETOPO1, SRTM, GMTED2010).</sub>
+
+---
+
 ## Setup for this repository
 
 This copy adds ML arrival time (ETA) and fuel estimates to the routing engine. The frontend is in `frontend/`; it needs Node.js 20.19 or newer (or 22.12 or newer). See [frontend/README.md](frontend/README.md).
