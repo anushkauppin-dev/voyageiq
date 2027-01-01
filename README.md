@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/voyageiq-banner.png" alt="VoyageIQ — Maritime Routing Engine" width="600" />
+  <img src="docs/voyageiq-logo.png" alt="VoyageIQ logo: Navigate Smarter" width="420" />
 </p>
 
 <p align="center">
@@ -14,39 +14,6 @@
   <img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
 
 </p>
-
----
-
-## 📸 Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/landing.png" alt="VoyageIQ landing page with a sample route from Singapore to Rotterdam" width="900" />
-</p>
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/planner.png" alt="Route planner showing a route from Singapore to Rotterdam on a 2D map" /></td>
-    <td width="50%"><img src="docs/screenshots/globe.png" alt="The same route on the 3D globe with sea-floor relief" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Route planner</b>: Singapore → Rotterdam with chokepoints</td>
-    <td align="center"><b>3D globe</b>: the same route with sea-floor relief</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/eta.png" alt="ETA analytics showing a machine learning prediction for Trelleborg to Rostock" /></td>
-    <td><img src="docs/screenshots/fuel.png" alt="Fuel analysis showing an engineering estimate with uncertainty ranges" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Arrival time</b>: ML prediction, Trelleborg → Rostock</td>
-    <td align="center"><b>Fuel</b>: engineering estimate, not measured consumption</td>
-  </tr>
-</table>
-
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard with voyage totals and a global route overview" width="900" />
-</p>
-
-<sub>Screenshots use sample voyages. Maps © Esri and its data providers; 3D terrain from AWS Terrain Tiles (NOAA ETOPO1, SRTM, GMTED2010).</sub>
 
 ---
 
@@ -76,6 +43,12 @@ The trained models are in `app/ml/models/`. Weather comes from Open-Meteo's free
 
 Unlike simple great-circle or point-to-point distance calculators, VoyageIQ builds a real routing graph over the ocean surface and applies **hierarchical refinement** to produce routes that respect coastlines, island chains, and critical maritime chokepoints.
 
+<p align="center">
+  <img src="docs/screenshots/landing.png" alt="VoyageIQ landing page with a sample route from Singapore to Rotterdam" width="850" />
+  <br />
+  <sub><em>Every voyage starts here</em></sub>
+</p>
+
 ---
 
 ## ✨ Key Features
@@ -85,6 +58,12 @@ Unlike simple great-circle or point-to-point distance calculators, VoyageIQ buil
 - **Geodesic distance calculation** on the WGS-84 ellipsoid via `pyproj` for sub-kilometre accuracy
 - **Geometric land-avoidance** — every candidate edge is validated against high-resolution water polygons using a Shapely STRtree spatial index
 - **Direct line-of-sight optimisation** — nearby open-water points bypass the graph entirely for instant results
+
+<p align="center">
+  <img src="docs/screenshots/globe.png" alt="A route from Singapore to Rotterdam on the 3D globe with sea-floor relief" width="850" />
+  <br />
+  <sub><em>Singapore → Rotterdam on the 3D globe, with sea-floor relief</em></sub>
+</p>
 
 ### 🗺️ Multi-Level Regional Refinement
 - **Level 1 — Coarse:** Fast global routing on the 3.5° grid
@@ -108,12 +87,40 @@ Dedicated corridor definitions with verified waypoint sequences for the world's 
 ### 🔍 Chokepoint Detection
 Every computed route automatically identifies which chokepoints were traversed, providing operational intelligence for voyage planning.
 
+<p align="center">
+  <img src="docs/screenshots/planner.png" alt="Route planner showing chokepoints between Singapore and Rotterdam" width="850" />
+  <br />
+  <sub><em>Chokepoints marked along the route in the planner</em></sub>
+</p>
+
 ### 🖥️ Interactive Map Dashboard
 A React + Leaflet frontend lets users:
 - Select origin and destination from a curated port database or by clicking the map
 - Choose from preset trade routes (Shanghai → Rotterdam, Dubai → Tokyo, New York → Piraeus, etc.)
 - Toggle between coarse route, refined route, and chokepoint overlays
 - Adjust refinement resolution in real time
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Dashboard with voyage totals and a global route overview" width="850" />
+  <br />
+  <sub><em>The dashboard keeps track of your voyages</em></sub>
+</p>
+
+### ⏱️ Arrival Time and Fuel Estimates
+A trained machine learning model predicts arrival time where it applies (it learned from Baltic AIS voyages); elsewhere a speed formula is used. Fuel is an engineering estimate (ICCT/IMO bottom-up method) from engine power, maximum speed and distance, not measured consumption.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/eta.png" alt="ETA analytics showing a machine learning prediction for Trelleborg to Rostock" /></td>
+    <td width="50%"><img src="docs/screenshots/fuel.png" alt="Fuel analysis showing an engineering estimate with uncertainty ranges" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><em>Arrival time predicted for Trelleborg → Rostock</em></sub></td>
+    <td align="center"><sub><em>Fuel estimate with its uncertainty ranges</em></sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots use sample voyages. Maps © Esri and its data providers; 3D terrain from AWS Terrain Tiles (NOAA ETOPO1, SRTM, GMTED2010).</sub>
 
 ---
 
