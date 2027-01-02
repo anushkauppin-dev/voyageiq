@@ -1,16 +1,32 @@
 import logging
-from typing import Tuple, List, Optional
 import math
+import threading
+from collections import OrderedDict
+from typing import Iterable, List, Optional, Sequence, Tuple
+
 import numpy as np
-from shapely.geometry import Point, box, LineString
+import shapely
+from shapely.geometry import Point, box
 from shapely.strtree import STRtree
 from shapely.ops import nearest_points
 
 from app.geo.data_loader import data_loader
-from app.geo.geometry import interpolate_geodesic, geodesic_distance_km
+from app.geo.geometry import interpolate_geodesic
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+# A point this close to a polygon (degrees, ~1 cm) counts as in the water: the dataset is split
+# into tiles, and a point exactly on a tile edge is strictly inside neither tile.
+TILE_EDGE_TOLERANCE_DEG = 1e-7
+
+# GEOS builds a search index for each polygon that is tested ("preparing" it). The indexes are
+# kept for reuse, least recently used dropped first once they cover this many vertices
+# (roughly 90 bytes of memory per vertex).
+MAX_PREPARED_VERTICES = 3_000_000
+
+# Edges checked together in are_edges_valid; bounds the size of the temporary arrays.
+EDGE_BATCH_SIZE = 2000
 
 
 class SpatialIndex:
@@ -18,16 +34,30 @@ class SpatialIndex:
         self.loader = loader
         self._tree: Optional[STRtree] = None
         self._geometries: Optional[np.ndarray] = None
+        self._init_lock = threading.Lock()
+        # GEOS fills prepared geometries lazily and shapely releases the GIL while using them,
+        # so preparing, testing and dropping them happen under one lock.
+        self._prepared_lock = threading.Lock()
+        self._prepared: "OrderedDict[int, int]" = OrderedDict()  # polygon index -> vertex count
+        self._prepared_vertices = 0
 
     def initialize(self):
         """Build the STRtree spatial index on the water polygons."""
         if self._tree is not None:
             return
-        geoms = self.loader.geometries
-        self._geometries = geoms
-        logger.info(f"Building STRtree over {len(geoms)} water polygons...")
-        self._tree = STRtree(geoms)
-        logger.info("STRtree built successfully.")
+        with self._init_lock:
+            if self._tree is not None:
+                return
+            geoms = self.loader.geometries
+            self._geometries = geoms
+            logger.info(f"Building STRtree over {len(geoms)} water polygons...")
+            self._tree = STRtree(geoms)
+            logger.info("STRtree built successfully.")
+
+    @property
+    def is_ready(self) -> bool:
+        """True once the index is built. Never triggers loading."""
+        return self._tree is not None
 
     @property
     def tree(self) -> STRtree:
@@ -43,15 +73,51 @@ class SpatialIndex:
 
     def is_point_in_water(self, lon: float, lat: float) -> bool:
         """Check if (lon, lat) is strictly inside a navigable water polygon."""
-        pt = Point(lon, lat)
-        candidates = self.tree.query(pt)
-        if len(candidates) == 0:
-            return False
-        for idx in candidates:
-            geom = self.geometries[idx]
-            if geom.contains(pt) or geom.distance(pt) < 1e-7:
-                return True
-        return False
+        return bool(self.are_points_in_water([(lon, lat)])[0])
+
+    def _prepare(self, idx: int):
+        """The polygon, prepared for repeated tests. Call with _prepared_lock held."""
+        geom = self.geometries[idx]
+        if idx in self._prepared:
+            self._prepared.move_to_end(idx)
+            return geom
+        shapely.prepare(geom)
+        vertices = int(shapely.get_num_coordinates(geom))
+        self._prepared[idx] = vertices
+        self._prepared_vertices += vertices
+        while self._prepared_vertices > MAX_PREPARED_VERTICES and len(self._prepared) > 1:
+            oldest, count = self._prepared.popitem(last=False)
+            shapely.destroy_prepared(self.geometries[oldest])
+            self._prepared_vertices -= count
+        return geom
+
+    def are_points_in_water(self, coords: Sequence[Tuple[float, float]]) -> np.ndarray:
+        """is_point_in_water for many (lon, lat) points at once, as a boolean array."""
+        xy = np.asarray(coords, dtype=float).reshape(-1, 2)
+        in_water = np.zeros(len(xy), dtype=bool)
+        if len(xy) == 0:
+            return in_water
+        points = shapely.points(xy)
+        point_idx, geom_idx = self.tree.query(points)
+        if len(point_idx) == 0:
+            return in_water
+
+        order = np.argsort(geom_idx, kind="stable")
+        point_idx, geom_idx = point_idx[order], geom_idx[order]
+        starts = np.flatnonzero(np.r_[True, geom_idx[1:] != geom_idx[:-1]])
+        with self._prepared_lock:
+            for idx, members in zip(geom_idx[starts], np.split(point_idx, starts[1:])):
+                members = members[~in_water[members]]  # already found in a neighbouring tile
+                if len(members) == 0:
+                    continue
+                geom = self._prepare(int(idx))
+                inside = shapely.contains_xy(geom, xy[members, 0], xy[members, 1])
+                in_water[members[inside]] = True
+                outside = members[~inside]
+                if len(outside):
+                    near = shapely.dwithin(geom, points[outside], TILE_EDGE_TOLERANCE_DEG)
+                    in_water[outside[near]] = True
+        return in_water
 
     def is_edge_valid(
         self,
@@ -63,17 +129,24 @@ class SpatialIndex:
 
         Rejects any edge that crosses land or invalid areas.
         """
-        if not self.is_point_in_water(p1[0], p1[1]):
-            return False
-        if not self.is_point_in_water(p2[0], p2[1]):
-            return False
+        return bool(self.are_points_in_water(interpolate_geodesic(p1, p2, max_step_km=max_step_km)).all())
 
-        pts = interpolate_geodesic(p1, p2, max_step_km=max_step_km)
-        for pt_coord in pts[1:-1]:
-            if not self.is_point_in_water(pt_coord[0], pt_coord[1]):
-                return False
-
-        return True
+    def are_edges_valid(
+        self,
+        edges: Iterable[Tuple[Tuple[float, float], Tuple[float, float]]],
+        max_step_km: float = settings.edge_validation_step_km,
+    ) -> np.ndarray:
+        """is_edge_valid for many (start, end) edges at once, as a boolean array."""
+        edges = list(edges)
+        valid = np.ones(len(edges), dtype=bool)
+        for first in range(0, len(edges), EDGE_BATCH_SIZE):
+            points: List[Tuple[float, float]] = []
+            offsets = []
+            for p1, p2 in edges[first:first + EDGE_BATCH_SIZE]:
+                offsets.append(len(points))
+                points.extend(interpolate_geodesic(p1, p2, max_step_km=max_step_km))
+            valid[first:first + len(offsets)] = np.logical_and.reduceat(self.are_points_in_water(points), offsets)
+        return valid
 
     def snap_to_water(
         self,
