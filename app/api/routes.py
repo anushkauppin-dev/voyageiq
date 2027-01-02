@@ -34,6 +34,7 @@ from app.ml.eta.dynamic_eta_pipeline import (
 from app.routing.chokepoints import get_supported_chokepoints, get_unsupported_chokepoints
 from app.routing.global_graph import global_graph
 from app.services.alternative_routes import calculate_route_options, compare_route_results
+from app.services.monitoring import voyage_monitor
 from app.services.route_signature import sign_route, verify_route
 from app.services.routing_service import routing_service
 
@@ -158,8 +159,9 @@ def get_readiness(response: Response):
 
 @router.get("/metrics")
 def get_metrics() -> Dict[str, Any]:
-    """Request counts and durations, and weather cache and provider counters, for this process."""
-    return {**request_metrics.snapshot(), "weather": route_weather.metrics()}
+    """Request counts and durations, weather cache and provider counters, and monitoring state, for this process."""
+    return {**request_metrics.snapshot(), "weather": route_weather.metrics(),
+            "voyage_monitor": voyage_monitor.metrics()}
 
 
 @router.post("/route", response_model=RouteResponse)
