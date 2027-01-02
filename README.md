@@ -334,9 +334,30 @@ Probes that never load anything. `ready` answers 503 until routes can be calcula
 
 Request counts and durations per endpoint, and weather cache and provider counters, for this server process. Restrict it at your proxy if these numbers should not be public.
 
+### Weather risk
+
+`/route/eta`, `/route/options` and `/route/analysis` return `route_risk`. It uses fixed wind and wave thresholds (see [app/services/risk.py](app/services/risk.py)); it is not a prediction. The route gets the level of its worst segment, and segments without data count as unknown, never as low.
+
+### Accounts, ships and voyages
+
+Calculating routes needs no account. Saving and monitoring voyages does:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /auth/register`, `POST /auth/login` | Create an account; get an access token, sent as `Authorization: Bearer ...` |
+| `GET /auth/me`, `POST /auth/logout`, `POST /auth/password` | Own account. Logging out or changing the password ends all logins |
+| `/ships` | Own ships, with optional wave and wind limits |
+| `/voyages` | Save a route from `/route/plan` as a voyage; `PATCH` with `{"status": "active"}` starts it |
+| `GET /voyages/{id}/checks` | Weather checks; `?alerts_only=true` shows those where the risk rose to high or severe |
+| `/users` | Administrators only: list users, change role or access |
+
+Create the first administrator with `python -m app.create_admin you@example.org`. Administrators can read, but not change, other users' ships and voyages.
+
+Active voyages are checked every hour. Alerts are stored and logged, not sent by email. There are no screens for these features in the frontend yet.
+
 ### Errors
 
-Errors are `{"detail": ...}`: 400 or 422 for invalid input or no route, 503 when the map data is missing or weather analysis is busy, 500 for internal errors. Every response has an `X-Request-ID` header that matches the server log.
+Errors are `{"detail": ...}`: 400 or 422 for invalid input or no route, 401 without a valid login, 404 for items of other users, 503 when the map data or database is unavailable or weather analysis is busy, 500 for internal errors. Every response has an `X-Request-ID` header that matches the server log.
 
 ### `POST /route`
 
