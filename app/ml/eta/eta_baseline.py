@@ -1,3 +1,5 @@
+import math
+
 VESSEL_DEFAULT_SPEEDS = {
     "container": 18.0,
     "bulk_cargo": 12.0,
@@ -16,8 +18,15 @@ def calculate_eta(
     if vessel_type not in VESSEL_DEFAULT_SPEEDS:
         raise ValueError("Unsupported vessel type")
 
+    # NaN passes every "<= 0" check, and an infinite speed gives an ETA of 0 hours.
+    if not math.isfinite(distance_km):
+        raise ValueError("Distance must be a finite number")
+
     if distance_km <= 0:
         raise ValueError("Distance must be greater than zero")
+
+    if speed_knots is not None and not math.isfinite(speed_knots):
+        raise ValueError("Speed must be a finite number")
 
     if speed_knots is not None and speed_knots <= 0:
         raise ValueError("Speed must be greater than zero")
@@ -34,6 +43,10 @@ def calculate_eta(
     speed_kmh = selected_speed * 1.852
 
     eta_hours = distance_km / speed_kmh
+
+    # Finite inputs can still overflow, e.g. a speed very close to zero.
+    if not math.isfinite(eta_hours):
+        raise ValueError("ETA is too large to calculate for this distance and speed")
 
     return {
         "distance_km": round(distance_km, 2),
