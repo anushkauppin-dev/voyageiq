@@ -8,6 +8,7 @@ from app.ml.features.route_relative_features import (
 )
 from app.ml.eta.eta_model import predict_eta
 from app.ml.fuel.fuel_estimator import estimate_fuel_for_voyage
+from app.services.risk import assess_route_risk
 
 
 # Keys of environmental_summary, in the order they are returned.
@@ -41,7 +42,7 @@ def _segments(route_coordinates):
     )
 
 
-def _environment_for_segments(segments):
+def _environment_for_segments(segments, ship_limits=None):
     """Weather lookup and environmental summary for already computed segments.
     Never raises because of Open-Meteo: failures are reported in the weather_* fields."""
 
@@ -88,7 +89,8 @@ def _environment_for_segments(segments):
         "max_current_velocity_ms": highest("ocean_current_velocity"),
         "max_wave_height_m": highest("wave_height"),
     }
-    return environmental_summary, weather_info
+    route_risk = assess_route_risk(environmental_records, **(ship_limits or {}))
+    return environmental_summary, {**weather_info, "route_risk": route_risk}
 
 
 def _eta_and_fuel(
@@ -216,20 +218,22 @@ def pending_environment():
         "weather_available": False,
         "weather_sources": {},
         "weather_warnings": [],
+        "route_risk": None,
     }
 
 
-def analyze_route_environment(route_coordinates, total_distance_km):
+def analyze_route_environment(route_coordinates, total_distance_km, ship_limits=None):
     """
     Phase 2 of the two-phase flow: the weather lookup and environmental summary of
     predict_dynamic_route_eta, for a route that has already been generated. Does not
     route, predict an ETA or estimate fuel. Never raises because of Open-Meteo.
+    ship_limits: optional max_wave_height_m and max_wind_speed_ms for the risk assessment.
     """
 
     _validate_route(route_coordinates, total_distance_km)
 
     segments = _segments(route_coordinates)
-    environmental_summary, weather_info = _environment_for_segments(segments)
+    environmental_summary, weather_info = _environment_for_segments(segments, ship_limits)
     return {
         "total_segments": len(segments),
         "environmental_summary": environmental_summary,

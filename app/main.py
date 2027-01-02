@@ -8,16 +8,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.api.errors import validation_error_handler
+from app.api.errors import database_error_handler, validation_error_handler
 from app.core.config import settings
 from app.core.observability import REQUEST_ID_HEADER, RequestContextMiddleware, configure_logging
 from app.geo.data_loader import data_loader
 from app.geo.spatial_index import spatial_index
 from app.routing.global_graph import global_graph
+from app.api.auth import router as auth_router
 from app.api.routes import router
+from app.api.voyages import router as voyages_router
+from app.db import session as database
 from app.ml.data import http_client
 from app.ml.eta import eta_model
+from app.services.monitoring import voyage_monitor
 
 configure_logging(settings.log_level, settings.log_format)
 logger = logging.getLogger("voyageiq")
@@ -43,8 +48,18 @@ async def lifespan(app: FastAPI):
     if len(os.environ.get("VOYAGEIQ_ROUTE_SIGNING_KEY") or "") < 32:
         logger.warning("VOYAGEIQ_ROUTE_SIGNING_KEY is not set or shorter than 32 characters. Without a key, "
                        "planned routes are rejected after a restart and by other workers.")
+    if settings.jwt_secret is None:
+        logger.warning("VOYAGEIQ_JWT_SECRET is not set: logins end at a restart and are not valid on other workers.")
+    # 5. Accounts, voyages and their monitoring. Routing works without them.
+    try:
+        database.migrate_if_local()
+        voyage_monitor.start()
+    except Exception:
+        logger.exception("Database unavailable; accounts, voyages and monitoring do not work")
     yield
     logger.info("Shutting down VoyageIQ Maritime Routing Engine...")
+    voyage_monitor.stop()
+    database.dispose()
     http_client.close()
 
 
@@ -56,6 +71,7 @@ app = FastAPI(
 )
 
 app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.add_exception_handler(SQLAlchemyError, database_error_handler)
 
 # The last one added runs first. Long routes are large, repetitive JSON.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
@@ -71,8 +87,9 @@ app.add_middleware(
 app.add_middleware(RequestContextMiddleware)
 
 # Mount API routes at both root and /api prefix for seamless frontend integration
-app.include_router(router)
-app.include_router(router, prefix="/api")
+for api_router in (router, auth_router, voyages_router):
+    app.include_router(api_router)
+    app.include_router(api_router, prefix="/api")
 
 # Static frontend assets mount
 frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
