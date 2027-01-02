@@ -1,9 +1,9 @@
 """Application settings. Deployment settings come from VOYAGEIQ_* variables (see .env.example)."""
 import os
 from pathlib import Path
-from typing import List, Literal
+from typing import List, Literal, Optional
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = Path(os.environ.get("VOYAGEIQ_DATA_DIR") or BASE_DIR / "data").expanduser().resolve()
@@ -28,6 +28,11 @@ class Settings(BaseModel):
     cors_origins: List[str] = ["*"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_format: Literal["text", "json"] = "text"
+    database_url: SecretStr = SecretStr(f"sqlite:///{DATA_DIR / 'voyageiq.db'}")   # may contain a password
+    jwt_secret: Optional[SecretStr] = Field(default=None, min_length=32)
+    access_token_minutes: int = Field(default=60, ge=1, le=7 * 24 * 60)
+    allow_registration: bool = True
+    monitor_interval_minutes: int = Field(default=60, ge=0, description="0 turns voyage monitoring off")
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -39,7 +44,9 @@ class Settings(BaseModel):
     @classmethod
     def from_environment(cls) -> "Settings":
         """Settings with VOYAGEIQ_* overrides. An invalid value stops the server with a clear error."""
-        names = {"cors_origins": str, "log_level": str.upper, "log_format": str.lower}
+        names = {"cors_origins": str, "log_level": str.upper, "log_format": str.lower, "database_url": str,
+                 "jwt_secret": str, "access_token_minutes": str, "allow_registration": str,
+                 "monitor_interval_minutes": str}
         values = {name: os.environ.get(f"VOYAGEIQ_{name.upper()}", "").strip() for name in names}
         return cls(**{name: names[name](value) for name, value in values.items() if value})
 
