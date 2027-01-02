@@ -3,6 +3,8 @@ import csv
 import math
 from pathlib import Path
 
+from app.ml.features.observations import safe_float
+
 
 INPUT_PATH = (
     "app/ml/data/environmental_route_features.csv"
@@ -31,17 +33,6 @@ def direction_to_components(speed, direction_degrees):
     north_component = float(speed) * math.cos(radians)
 
     return east_component, north_component
-
-
-def safe_float(value):
-    """Convert a CSV value to float, preserving missing values."""
-
-    if value is None or str(value).strip().lower() in (
-        "", "none", "null"
-    ):
-        return None
-
-    return float(value)
 
 
 def engineer_features(record):

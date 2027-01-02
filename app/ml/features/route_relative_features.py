@@ -3,6 +3,8 @@ import csv
 import math
 from pathlib import Path
 
+from app.ml.features.observations import safe_float
+
 
 INPUT_PATH = (
     "app/ml/data/environmental_route_features.csv"
@@ -11,17 +13,6 @@ INPUT_PATH = (
 OUTPUT_PATH = (
     "app/ml/data/route_relative_environmental_features.csv"
 )
-
-
-def safe_float(value):
-    """Convert values to float while preserving missing data."""
-
-    if value is None or str(value).strip().lower() in (
-        "", "none", "null"
-    ):
-        return None
-
-    return float(value)
 
 
 def calculate_bearing(start_lon, start_lat, end_lon, end_lat):
