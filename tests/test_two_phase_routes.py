@@ -29,7 +29,7 @@ client = TestClient(app)
 REAL_SLEEP = time.sleep   # the weather fixture replaces time.sleep (shared module) with a no-op
 CASES = json.loads((Path(__file__).parent / "golden" / "golden_routes_v1.json").read_text())["cases"]
 
-WEATHER_FIELDS = {"environmental_summary", "weather_status", "weather_available", "weather_sources", "weather_warnings"}
+WEATHER_FIELDS = {"route_risk", "environmental_summary", "weather_status", "weather_available", "weather_sources", "weather_warnings"}
 PHASE_ONLY = {"voyage_id", "route_signature"}
 ENV_NOTE = api_routes._ENV_INCOMPLETE_NOTE
 

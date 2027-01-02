@@ -44,6 +44,7 @@ from app.geo.geometry import geodesic_distance_km
 from app.geo.spatial_index import spatial_index
 from app.routing.chokepoints import get_supported_chokepoints
 from app.routing.local_routing import connect_point_to_graph, disconnect_point_from_graph
+from app.services.risk import rank
 from app.services.routing_service import routing_service
 
 logger = logging.getLogger(__name__)
@@ -393,6 +394,17 @@ def _label(routes: List[Dict[str, Any]]) -> None:
 
 
 # ------------------------------------------------------------------ comparison of results
+def _lowest_risk(results: List[Dict[str, Any]]) -> Optional[int]:
+    """Index of the one route with the lowest weather risk, or None without complete data or with a tie.
+    Equal levels are separated by the distance sailed in severe, then high, then moderate conditions."""
+    risks = [r.get("route_risk") for r in results]
+    if len(risks) < 2 or not all(risk and risk["complete"] for risk in risks):
+        return None
+    keys = [(rank(k["level"]), *(k["distance_km_by_level"][level] for level in ("severe", "high", "moderate")))
+            for k in risks]
+    return keys.index(min(keys)) if keys.count(min(keys)) == 1 else None
+
+
 def compare_route_results(results: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Reports which of the per-route figures (each produced by the unchanged
     ETA / fuel / environment pipeline for that route) can be compared across routes,
@@ -446,5 +458,6 @@ def compare_route_results(results: List[Dict[str, Any]]) -> Dict[str, Any]:
         "eta_comparable": eta_comparable,
         "fuel_comparable": fuel_comparable,
         "environment_comparable": env_comparable,
+        "lowest_weather_risk_route": _lowest_risk(results),
         "notes": notes,
     }

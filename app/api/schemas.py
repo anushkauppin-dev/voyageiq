@@ -144,6 +144,15 @@ class RouteETARequest(BaseModel):
         return v
 
 
+class RouteRisk(BaseModel):
+    """Weather risk by fixed rules (app/services/risk.py). Not a prediction or a probability."""
+    level: str = Field(description="Level of the worst segment: low, moderate, high, severe or unknown")
+    complete: bool = Field(description="False when wind or waves are missing for a segment; the real level may be higher")
+    distance_km_by_level: Dict[str, float]
+    elevated_segment_count: int = Field(description="Segments that are moderate or worse")
+    worst_segments: List[Dict[str, Any]] = Field(description="Up to 10 elevated segments, worst first")
+
+
 class RouteETAResponse(BaseModel):
     route_found: bool
 
@@ -197,6 +206,7 @@ class RouteETAResponse(BaseModel):
     weather_available: bool = True
     weather_sources: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
     weather_warnings: List[str] = Field(default_factory=list)
+    route_risk: Optional[RouteRisk] = Field(default=None, description="null until the weather is known")
 
     # Fuel (engineering estimate, not an ML model). All optional; null when the
     # estimate is unavailable, with fuel_unavailable_reason explaining why.
@@ -281,6 +291,8 @@ class RouteOptionsComparison(BaseModel):
     eta_comparable: bool
     fuel_comparable: bool
     environment_comparable: bool
+    lowest_weather_risk_route: Optional[int] = Field(
+        default=None, description="Index of the route with the lowest weather risk; null when unknown or equal")
     notes: List[str] = Field(default_factory=list)
 
 
@@ -330,3 +342,4 @@ class RouteAnalysisResponse(BaseModel):
     weather_available: bool
     weather_sources: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
     weather_warnings: List[str] = Field(default_factory=list)
+    route_risk: Optional[RouteRisk] = Field(default=None, description="null until the weather is known")
