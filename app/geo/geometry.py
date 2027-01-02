@@ -1,7 +1,9 @@
 import math
-from typing import List, Tuple
+from typing import List, Sequence, Tuple
+
+import numpy as np
 from pyproj import Geod
-from shapely.geometry import LineString, Polygon, MultiPolygon
+from shapely.geometry import LineString, Polygon
 
 _GEOD = Geod(ellps="WGS84")
 
@@ -17,6 +19,21 @@ def geodesic_distance_km(p1: Tuple[float, float], p2: Tuple[float, float]) -> fl
         return 0.0
     _, _, distance_m = _GEOD.inv(lon1, lat1, lon2, lat2)
     return distance_m / 1000.0
+
+
+def geodesic_distances_km(
+    starts: Sequence[Tuple[float, float]],
+    ends: Sequence[Tuple[float, float]],
+) -> np.ndarray:
+    """geodesic_distance_km for many (lon, lat) pairs in one call, with the same results."""
+    a = np.asarray(starts, dtype=float).reshape(-1, 2)
+    b = np.asarray(ends, dtype=float).reshape(-1, 2)
+    if len(a) == 0:
+        return np.empty(0)
+    _, _, metres = _GEOD.inv(a[:, 0], a[:, 1], b[:, 0], b[:, 1])
+    km = np.asarray(metres) / 1000.0
+    km[(np.abs(a - b) < 1e-9).all(axis=1)] = 0.0
+    return km
 
 
 def interpolate_geodesic(
@@ -56,10 +73,7 @@ def route_total_distance_km(coords: List[Tuple[float, float]]) -> float:
     """Calculate the cumulative geodesic distance in kilometres along an ordered sequence of coordinates."""
     if len(coords) < 2:
         return 0.0
-    total = 0.0
-    for i in range(len(coords) - 1):
-        total += geodesic_distance_km(coords[i], coords[i + 1])
-    return total
+    return float(sum(geodesic_distances_km(coords[:-1], coords[1:]).tolist()))
 
 
 def create_corridor_polygon(

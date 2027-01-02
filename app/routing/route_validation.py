@@ -1,7 +1,7 @@
 import logging
 from typing import List, Tuple, Dict, Any
 from app.geo.spatial_index import spatial_index
-from app.geo.geometry import geodesic_distance_km, route_total_distance_km
+from app.geo.geometry import geodesic_distances_km
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +27,11 @@ class RouteValidator:
         invalid_segments = []
         total_dist = 0.0
 
-        for i in range(len(route) - 1):
-            p1 = route[i]
-            p2 = route[i + 1]
-            seg_dist = geodesic_distance_km(p1, p2)
+        segments = list(zip(route, route[1:]))
+        distances = geodesic_distances_km(route[:-1], route[1:]).tolist()
+        validity = spatial_index.are_edges_valid(segments, max_step_km=self.step_km)
+        for i, ((p1, p2), seg_dist, is_valid) in enumerate(zip(segments, distances, validity)):
             total_dist += seg_dist
-
-            is_valid = spatial_index.is_edge_valid(p1, p2, max_step_km=self.step_km)
             if not is_valid:
                 invalid_segments.append({
                     "segment_index": i,

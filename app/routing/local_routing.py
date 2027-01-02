@@ -1,11 +1,11 @@
 import logging
 from typing import Tuple, List, Optional
 import networkx as nx
-from shapely.geometry import Point
+import numpy as np
 from shapely.strtree import STRtree
 
 from app.geo.spatial_index import spatial_index
-from app.geo.geometry import geodesic_distance_km
+from app.geo.geometry import geodesic_distances_km
 
 logger = logging.getLogger(__name__)
 
@@ -51,15 +51,13 @@ def connect_point_to_graph(
         return snapped, []
 
     # Sort nodes by geodesic distance
-    sorted_nodes = sorted(
-        all_nodes,
-        key=lambda n: geodesic_distance_km(snapped, n)
-    )
+    distances = geodesic_distances_km([snapped] * len(all_nodes), all_nodes)
+    nearest = np.argsort(distances, kind="stable")[:60]
+    sorted_nodes = [(all_nodes[i], float(distances[i])) for i in nearest]
 
     connected = []
     # Test candidates up to max_search_km
-    for n in sorted_nodes[:25]:
-        dist_km = geodesic_distance_km(snapped, n)
+    for n, dist_km in sorted_nodes[:25]:
         if dist_km > max_search_km and len(connected) >= 1:
             break
 
@@ -72,8 +70,7 @@ def connect_point_to_graph(
 
     # If no connection found within max_search_km, try larger radius for isolated ports
     if len(connected) == 0:
-        for n in sorted_nodes[25:60]:
-            dist_km = geodesic_distance_km(snapped, n)
+        for n, dist_km in sorted_nodes[25:60]:
             if dist_km > 1200.0:
                 break
             if spatial_index.is_edge_valid(snapped, n, max_step_km=20.0):

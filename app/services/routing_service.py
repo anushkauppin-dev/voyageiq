@@ -1,13 +1,11 @@
 import logging
 import time
-from typing import Dict, Any, Tuple, List, Optional
-from shapely.geometry import box, Point
+from typing import Dict, Any, Tuple, List
 
-from app.core.config import settings
-from app.geo.geometry import geodesic_distance_km, route_total_distance_km
+from app.geo.geometry import geodesic_distance_km
 from app.geo.spatial_index import spatial_index
 from app.routing.global_graph import global_graph
-from app.routing.local_routing import connect_point_to_graph, disconnect_point_from_graph
+from app.routing.local_routing import connect_point_to_graph
 from app.routing.shortest_path import find_shortest_path
 from app.routing.regional_refinement import regional_refiner
 from app.routing.route_validation import route_validator
@@ -56,7 +54,7 @@ class RoutingService:
                     "Origin coordinate is situated inland and could not be mapped to navigable water.",
                     warnings, diagnostics
                 )
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Origin validation error: {str(e)}", warnings, diagnostics)
 
         try:
@@ -67,7 +65,7 @@ class RoutingService:
                     "Destination coordinate is situated inland and could not be mapped to navigable water.",
                     warnings, diagnostics
                 )
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Destination validation error: {str(e)}", warnings, diagnostics)
 
         # 3. Direct line-of-sight test (for very close or unobstructed open-water points)
@@ -96,20 +94,18 @@ class RoutingService:
                 }
             return res
 
-        # 4. Connect to global routing graph
-        G = self.global_graph.graph
+        # 4. Connect to a private copy of the global routing graph
+        G = self.global_graph.working_copy()
         global_node_count = G.number_of_nodes()
         global_edge_count = G.number_of_edges()
 
         try:
             p_orig, orig_conns = connect_point_to_graph(G, snapped_orig)
             p_dest, dest_conns = connect_point_to_graph(G, snapped_dest)
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Error connecting ports to routing graph: {str(e)}", warnings, diagnostics)
 
         if len(orig_conns) == 0:
-            disconnect_point_from_graph(G, p_orig)
-            disconnect_point_from_graph(G, p_dest)
             return self._failure_response(
                 origin, destination,
                 "Origin port could not be connected to the global water network without crossing land.",
@@ -117,8 +113,6 @@ class RoutingService:
             )
 
         if len(dest_conns) == 0:
-            disconnect_point_from_graph(G, p_orig)
-            disconnect_point_from_graph(G, p_dest)
             return self._failure_response(
                 origin, destination,
                 "Destination port could not be connected to the global water network without crossing land.",
@@ -127,10 +121,6 @@ class RoutingService:
 
         # 5. Compute coarse global route
         coarse_path, coarse_dist = find_shortest_path(G, p_orig, p_dest)
-
-        # Disconnect temporary query nodes immediately
-        disconnect_point_from_graph(G, p_orig)
-        disconnect_point_from_graph(G, p_dest)
 
         if not coarse_path or len(coarse_path) < 2:
             return self._failure_response(
@@ -196,12 +186,8 @@ class RoutingService:
 
         for chk_key, chk_data in chokepoints.items():
             b = chk_data["bbox"]
-            b_geom = box(b[0], b[1], b[2], b[3])
-            # Check if any waypoint in path is inside the chokepoint bbox
-            for pt in path:
-                if b_geom.contains(Point(pt)):
-                    traversed.add(chk_data["name"])
-                    break
+            if any(b[0] < lon < b[2] and b[1] < lat < b[3] for lon, lat in path):
+                traversed.add(chk_data["name"])
 
         return sorted(list(traversed))
 

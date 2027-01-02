@@ -31,6 +31,7 @@ from typing import Optional
 import numpy as np
 
 from app.ml.eta.eta_features import clean_characteristic
+from app.ml.features.observations import safe_float
 from app.ml.fuel import fuel_method as fm
 
 logger = logging.getLogger(__name__)
@@ -58,9 +59,24 @@ class FuelConfigUnavailable(Exception):
 @lru_cache(maxsize=4)
 def load_config(path: str = str(CONFIG_PATH)) -> dict:
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+        # Everything estimate_fuel reads without a default.
+        if not all(config["profile_factor"]["_all"][k] > 0 for k in ("median", "p25", "p75")):
+            raise ValueError("profile factors must be positive")
+        for name in PLAUSIBLE:
+            low, high = config["calibration_ranges"][name]
+            if not low <= high:
+                raise ValueError(f"invalid calibration range for {name}")
+        config["method_version"]  # noqa: B018 - must be present
     except Exception as exc:
         raise FuelConfigUnavailable(f"{type(exc).__name__}: {exc}") from exc
+    return config
+
+
+def _positive(value) -> Optional[float]:
+    """value as a positive finite float, or None."""
+    number = safe_float(value)
+    return number if number is not None and number > 0 else None
 
 
 def sig(x: Optional[float], digits: int = 3) -> Optional[float]:
@@ -123,8 +139,8 @@ def estimate_fuel(
         return unavailable("invalid_engine_type", [f"engine_type must be one of {ENGINE_TYPES}."])
     if fuel_type is not None and fuel_type not in FUEL_TYPES:
         return unavailable("invalid_fuel_type", [f"fuel_type must be one of {FUEL_TYPES}."])
-    if not (route_distance_km and route_distance_km > 0 and eta_hours and eta_hours > 0
-            and math.isfinite(route_distance_km) and math.isfinite(eta_hours)):
+    route_distance_km, eta_hours = _positive(route_distance_km), _positive(eta_hours)
+    if route_distance_km is None or eta_hours is None:
         return unavailable("invalid_route_or_eta", ["Route distance and ETA must be positive."])
 
     chars = vessel_characteristics or {}
@@ -194,7 +210,8 @@ def estimate_fuel(
 
     # Auxiliary engines
     dwt = clean_characteristic("dwt", chars.get("dwt"))
-    capacity = {"dwt": None if math.isnan(dwt) else dwt, "gt": gross_tonnage, "teu": teu_capacity}
+    capacity = {"dwt": None if math.isnan(dwt) else dwt, "gt": _positive(gross_tonnage),
+                "teu": _positive(teu_capacity)}
     ae_kw = [fm.ae_cruise_kw(c, capacity) for c in classes]
     if all(k is not None for k in ae_kw):
         sfc = [fm.AE_SFC[f] for f in fuels]
@@ -213,6 +230,11 @@ def estimate_fuel(
         return unavailable("invalid_estimate", ["The fuel calculation produced an invalid value."])
 
     eta_range = None
+    eta_relative_error = _positive(eta_relative_error)
+    if eta_relative_error is not None and eta_relative_error >= 1:
+        # A voyage 100 % shorter takes no time: no upper end can be calculated.
+        warnings.append("The ETA error is 100% or more, so no range including it can be given.")
+        eta_relative_error = None
     if eta_relative_error:
         # A longer voyage (slower) burns less main-engine fuel; combine it with the
         # low assumptions, and a shorter (faster) voyage with the high assumptions.

@@ -18,6 +18,10 @@ ENVIRONMENTAL_SUMMARY_KEYS = (
     "avg_current_along_route_ms",
     "avg_wave_height_m",
     "avg_sea_surface_temperature_c",
+    # Worst single segment: an average over a long route hides a short, dangerous stretch.
+    "max_wind_speed_ms",
+    "max_current_velocity_ms",
+    "max_wave_height_m",
 )
 
 
@@ -58,15 +62,20 @@ def _environment_for_segments(segments):
     ]
 
     # Calculate environmental summary
-    def average(column):
-        values = [
-            float(record[column])
+    # (None when no segment has the value; segments without it are left out, not counted as 0)
+    def observed(column):
+        return [
+            record[column]
             for record in engineered_records
             if record.get(column) is not None
-            and str(record[column]).strip() != ""
         ]
 
+    def average(column):
+        values = observed(column)
         return round(sum(values) / len(values), 4) if values else None
+
+    def highest(column):
+        return round(max(observed(column)), 4) if observed(column) else None
 
     environmental_summary = {
         "avg_wind_speed_ms": average("wind_speed_10m"),
@@ -74,7 +83,10 @@ def _environment_for_segments(segments):
         "avg_current_velocity_ms": average("ocean_current_velocity"),
         "avg_current_along_route_ms": average("current_along_route_ms"),
         "avg_wave_height_m": average("wave_height"),
-        "avg_sea_surface_temperature_c": average("sea_surface_temperature")
+        "avg_sea_surface_temperature_c": average("sea_surface_temperature"),
+        "max_wind_speed_ms": highest("wind_speed_10m"),
+        "max_current_velocity_ms": highest("ocean_current_velocity"),
+        "max_wave_height_m": highest("wave_height"),
     }
     return environmental_summary, weather_info
 

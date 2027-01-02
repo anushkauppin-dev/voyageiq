@@ -1,30 +1,95 @@
 import logging
-from fastapi import APIRouter, HTTPException, status
-from app.core.config import settings
+import threading
+import time
+from typing import Any, Dict, List, Tuple
+
+from fastapi import APIRouter, HTTPException, Response, status
+
+from app.api.errors import api_errors
 from app.api.schemas import (
-    RootResponse,
     HealthResponse,
-    RouteRequest,
-    RouteResponse,
+    LivenessResponse,
+    ReadinessResponse,
+    RootResponse,
+    RouteAnalysisRequest,
+    RouteAnalysisResponse,
+    RouteDebugResponse,
     RouteETARequest,
     RouteETAResponse,
-    RouteDebugResponse,
     RouteOptionsResponse,
+    RoutePlanResponse,
+    RouteRequest,
+    RouteResponse,
 )
-import time
-from app.services.alternative_routes import calculate_route_options, compare_route_results
-
-from app.ml.eta.dynamic_eta_pipeline import (
-    predict_dynamic_route_eta
-)
+from app.core.config import settings
+from app.core.observability import request_metrics
 from app.geo.data_loader import data_loader
 from app.geo.spatial_index import spatial_index
-from app.routing.global_graph import global_graph
+from app.ml.eta import route_weather
+from app.ml.eta.dynamic_eta_pipeline import (
+    analyze_route_environment,
+    predict_dynamic_route_eta,
+    predict_route_eta_and_fuel,
+)
 from app.routing.chokepoints import get_supported_chokepoints, get_unsupported_chokepoints
+from app.routing.global_graph import global_graph
+from app.services.alternative_routes import calculate_route_options, compare_route_results
+from app.services.route_signature import sign_route, verify_route
 from app.services.routing_service import routing_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+NO_ROUTE_DETAIL = "No valid maritime route found."
+
+
+def _ends(request: RouteRequest | RouteETARequest) -> Dict[str, Any]:
+    """Origin, destination and refinement level as calculate_route arguments."""
+    return {
+        "origin": (request.origin.lon, request.origin.lat),
+        "destination": (request.destination.lon, request.destination.lat),
+        "refinement_level": request.refinement_level,
+    }
+
+
+def _eta_inputs(request: RouteETARequest, route: Dict[str, Any]) -> Dict[str, Any]:
+    """Arguments of the ETA and fuel pipeline for one route."""
+    return {
+        "route_coordinates": route["coordinates"],
+        "total_distance_km": route["total_distance_km"],
+        "vessel_type": request.vessel_type,
+        "speed_knots": request.speed_knots,
+        "vessel_characteristics": {
+            "dwt": request.dwt,
+            "power_kw": request.power_kw,
+            "draft_m": request.draft_m,
+            "breadth_m": request.breadth_m,
+            "vessel_max_speed_knots": request.vessel_max_speed_knots,
+        },
+        "ice_class": request.ice_class,
+        "departure_time": request.departure_time,
+        "fuel_inputs": {
+            "engine_type": request.engine_type,
+            "fuel_type": request.fuel_type,
+            "gross_tonnage": request.gross_tonnage,
+            "teu_capacity": request.teu_capacity,
+        },
+    }
+
+
+def _require_route(route: Dict[str, Any] | None) -> None:
+    if not route or not route.get("route_found"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(route or {}).get("error_detail") or NO_ROUTE_DETAIL,
+        )
+
+
+def _route_options(request: RouteETARequest) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    options = calculate_route_options(**_ends(request))
+    routes = options["routes"]
+    _require_route(routes[0] if routes else None)
+    return options, routes
 
 
 @router.get("/", response_model=RootResponse)
@@ -49,158 +114,75 @@ def get_root():
 
 @router.get("/health", response_model=HealthResponse)
 def get_health():
-    """Return application health, data load status, and graph dimensions."""
-    geoms = data_loader.geometries
-    data_loaded = (geoms is not None and len(geoms) > 0)
-    features_count = len(geoms) if data_loaded else 0
+    """Return application health, data load status, and graph dimensions.
 
-    g = global_graph.graph
-    graph_loaded = (g is not None)
-    graph_nodes = g.number_of_nodes() if graph_loaded else 0
-    graph_edges = g.number_of_edges() if graph_loaded else 0
+    Loads the map data first if startup has not. Use /health/live and /health/ready for
+    frequent probes: they never load anything."""
+    features_count = graph_nodes = graph_edges = 0
+    try:
+        features_count = len(data_loader.geometries)
+        graph = global_graph.graph
+        graph_nodes, graph_edges = graph.number_of_nodes(), graph.number_of_edges()
+    except Exception:  # noqa: BLE001 - reporting the problem is the purpose of this endpoint
+        logger.exception("Health check: map data or routing graph unavailable")
 
-    supported = list(get_supported_chokepoints().keys())
-    unsupported = list(get_unsupported_chokepoints().keys())
-
+    data_loaded, graph_loaded = features_count > 0, graph_nodes > 0
     return HealthResponse(
-        status="healthy",
+        status="healthy" if data_loaded and graph_loaded else "degraded",
         data_loaded=data_loaded,
         features_count=features_count,
         graph_loaded=graph_loaded,
         graph_nodes=graph_nodes,
         graph_edges=graph_edges,
-        supported_chokepoints=supported,
-        unsupported_chokepoints=unsupported
+        supported_chokepoints=list(get_supported_chokepoints()),
+        unsupported_chokepoints=list(get_unsupported_chokepoints()),
     )
+
+
+@router.get("/health/live", response_model=LivenessResponse)
+def get_liveness():
+    """The process is running and answers requests."""
+    return LivenessResponse()
+
+
+@router.get("/health/ready", response_model=ReadinessResponse,
+            responses={503: {"model": ReadinessResponse, "description": "Not ready to calculate routes"}})
+def get_readiness(response: Response):
+    """200 once routes can be calculated without loading anything first, otherwise 503."""
+    checks = {"spatial_index": spatial_index.is_ready, "routing_graph": global_graph.is_loaded}
+    ready = all(checks.values())
+    if not ready:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return ReadinessResponse(status="ready" if ready else "not_ready", checks=checks)
+
+
+@router.get("/metrics")
+def get_metrics() -> Dict[str, Any]:
+    """Request counts and durations, and weather cache and provider counters, for this process."""
+    return {**request_metrics.snapshot(), "weather": route_weather.metrics()}
 
 
 @router.post("/route", response_model=RouteResponse)
 def calculate_route(request: RouteRequest):
     """Compute the shortest maritime route between origin and destination."""
-    try:
-        origin_pt = (request.origin.lon, request.origin.lat)
-        dest_pt = (request.destination.lon, request.destination.lat)
-
-        result = routing_service.calculate_route(
-            origin=origin_pt,
-            destination=dest_pt,
-            refinement_level=request.refinement_level,
-            include_debug=False
-        )
-        return RouteResponse(**result)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-    except Exception as e:
-        logger.exception("Error computing route")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Routing internal error: {str(e)}"
-        )
+    with api_errors("Routing"):
+        return RouteResponse(**routing_service.calculate_route(**_ends(request)))
 
 
 @router.post("/route/eta", response_model=RouteETAResponse)
 def calculate_route_with_eta(request: RouteETARequest):
     """Generate a maritime route and dynamically predict its ETA."""
-
-    try:
-        origin_pt = (request.origin.lon, request.origin.lat)
-        dest_pt = (request.destination.lon, request.destination.lat)
-
-        # 1. Generate the maritime route using the existing backend
-        route_result = routing_service.calculate_route(
-            origin=origin_pt,
-            destination=dest_pt,
-            refinement_level=request.refinement_level,
-            include_debug=False
-        )
-
-        # 2. Stop if the backend cannot find a valid route
-        if not route_result.get("route_found"):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=route_result.get(
-                    "error_detail",
-                    "No valid maritime route found."
-                )
-            )
-
-        # 3. Run the dynamic ML ETA pipeline
-        eta_result = predict_dynamic_route_eta(
-            route_coordinates=route_result["coordinates"],
-            total_distance_km=route_result["total_distance_km"],
-            vessel_type=request.vessel_type,
-            speed_knots=request.speed_knots,
-            vessel_characteristics={
-                "dwt": request.dwt,
-                "power_kw": request.power_kw,
-                "draft_m": request.draft_m,
-                "breadth_m": request.breadth_m,
-                "vessel_max_speed_knots": request.vessel_max_speed_knots,
-            },
-            ice_class=request.ice_class,
-            departure_time=request.departure_time,
-            fuel_inputs={
-                "engine_type": request.engine_type,
-                "fuel_type": request.fuel_type,
-                "gross_tonnage": request.gross_tonnage,
-                "teu_capacity": request.teu_capacity,
-            },
-        )
-
-        # 4. Combine backend route and ML prediction results
-        response_data = {
-            **route_result,
-            **eta_result
-        }
-
-        return RouteETAResponse(**response_data)
-
-    except HTTPException:
-        raise
-
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-
-    except Exception as e:
-        logger.exception("Error computing route and ETA")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Route ETA internal error: {str(e)}"
-        )
-
+    with api_errors("Route ETA"):
+        route = routing_service.calculate_route(**_ends(request))
+        _require_route(route)
+        return RouteETAResponse(**{**route, **predict_dynamic_route_eta(**_eta_inputs(request, route))})
 
 
 @router.post("/route/debug", response_model=RouteDebugResponse)
 def calculate_route_debug(request: RouteRequest):
     """Compute maritime route and return comprehensive diagnostic development data."""
-    try:
-        origin_pt = (request.origin.lon, request.origin.lat)
-        dest_pt = (request.destination.lon, request.destination.lat)
-
-        result = routing_service.calculate_route(
-            origin=origin_pt,
-            destination=dest_pt,
-            refinement_level=request.refinement_level,
-            include_debug=True
-        )
-        return RouteDebugResponse(**result)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-    except Exception as e:
-        logger.exception("Error computing route with debug")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Routing debug internal error: {str(e)}"
-        )
+    with api_errors("Routing debug"):
+        return RouteDebugResponse(**routing_service.calculate_route(**_ends(request), include_debug=True))
 
 
 # Pause between the route options' weather lookups (Open-Meteo rate limits).
@@ -214,39 +196,8 @@ def calculate_route_options_with_eta(request: RouteETARequest):
     Additive endpoint: routes[0] is computed exactly like POST /route/eta. Every route goes
     through the unchanged ETA / weather / fuel pipeline with the same request inputs.
     """
-    try:
-        origin_pt = (request.origin.lon, request.origin.lat)
-        dest_pt = (request.destination.lon, request.destination.lat)
-        options = calculate_route_options(origin_pt, dest_pt, request.refinement_level)
-        routes = options["routes"]
-        if not routes or not routes[0].get("route_found"):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=(routes[0].get("error_detail") if routes else None) or "No valid maritime route found.",
-            )
-
-        def eta_for(route):
-            return predict_dynamic_route_eta(
-                route_coordinates=route["coordinates"],
-                total_distance_km=route["total_distance_km"],
-                vessel_type=request.vessel_type,
-                speed_knots=request.speed_knots,
-                vessel_characteristics={
-                    "dwt": request.dwt,
-                    "power_kw": request.power_kw,
-                    "draft_m": request.draft_m,
-                    "breadth_m": request.breadth_m,
-                    "vessel_max_speed_knots": request.vessel_max_speed_knots,
-                },
-                ice_class=request.ice_class,
-                departure_time=request.departure_time,
-                fuel_inputs={
-                    "engine_type": request.engine_type,
-                    "fuel_type": request.fuel_type,
-                    "gross_tonnage": request.gross_tonnage,
-                    "teu_capacity": request.teu_capacity,
-                },
-            )
+    with api_errors("Route options"):
+        options, routes = _route_options(request)
 
         # One route at a time: each pipeline run makes its own Open-Meteo requests, and
         # running them in parallel caused rate limiting (HTTP 429) and uneven coverage.
@@ -254,25 +205,13 @@ def calculate_route_options_with_eta(request: RouteETARequest):
         for i, route in enumerate(routes):
             if i:
                 time.sleep(OPTIONS_WEATHER_PAUSE_S)
-            results.append({**route, **eta_for(route)})
-        comparison = compare_route_results(results)
+            results.append({**route, **predict_dynamic_route_eta(**_eta_inputs(request, route))})
         return RouteOptionsResponse(
             routes=results,
             note=options["note"],
             limitations=options["limitations"],
             discarded=options["discarded"],
-            comparison=comparison,
-        )
-
-    except HTTPException:
-        raise
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        logger.exception("Error computing route options")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Route options internal error: {str(e)}",
+            comparison=compare_route_results(results),
         )
 
 
@@ -283,19 +222,6 @@ def calculate_route_options_with_eta(request: RouteETARequest):
 # Phase 2, POST /route/analysis: the weather lookup for ONE signed route from phase 1. It
 #   never routes: it takes the coordinates phase 1 returned and checks their signature.
 # The existing endpoints above are unchanged.
-
-import threading  # noqa: E402
-
-from app.api.schemas import (  # noqa: E402
-    RoutePlanResponse,
-    RouteAnalysisRequest,
-    RouteAnalysisResponse,
-)
-from app.ml.eta.dynamic_eta_pipeline import (  # noqa: E402
-    predict_route_eta_and_fuel,
-    analyze_route_environment,
-)
-from app.services.route_signature import sign_route, verify_route  # noqa: E402
 
 # Weather lookups from /route/analysis run one at a time across all clients, with the
 # same pause between them as /route/options, so phase 2 cannot cause more Open-Meteo
@@ -317,41 +243,9 @@ def plan_route_options(request: RouteETARequest):
     """Phase 1: the same routes, ETA, fuel and comparison as POST /route/options, returned
     without waiting for weather. Each route's weather_status is "pending"; send each route
     (voyage_id, route_signature, coordinates, total_distance_km) to POST /route/analysis."""
-    try:
-        origin_pt = (request.origin.lon, request.origin.lat)
-        dest_pt = (request.destination.lon, request.destination.lat)
-        options = calculate_route_options(origin_pt, dest_pt, request.refinement_level)
-        routes = options["routes"]
-        if not routes or not routes[0].get("route_found"):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=(routes[0].get("error_detail") if routes else None) or "No valid maritime route found.",
-            )
-
-        results = []
-        for route in routes:
-            core = predict_route_eta_and_fuel(
-                route_coordinates=route["coordinates"],
-                total_distance_km=route["total_distance_km"],
-                vessel_type=request.vessel_type,
-                speed_knots=request.speed_knots,
-                vessel_characteristics={
-                    "dwt": request.dwt,
-                    "power_kw": request.power_kw,
-                    "draft_m": request.draft_m,
-                    "breadth_m": request.breadth_m,
-                    "vessel_max_speed_knots": request.vessel_max_speed_knots,
-                },
-                ice_class=request.ice_class,
-                departure_time=request.departure_time,
-                fuel_inputs={
-                    "engine_type": request.engine_type,
-                    "fuel_type": request.fuel_type,
-                    "gross_tonnage": request.gross_tonnage,
-                    "teu_capacity": request.teu_capacity,
-                },
-            )
-            results.append({**route, **core})
+    with api_errors("Route plan"):
+        options, routes = _route_options(request)
+        results = [{**route, **predict_route_eta_and_fuel(**_eta_inputs(request, route))} for route in routes]
 
         comparison = compare_route_results(results)
         # Weather is not known yet: the "incomplete" note would be premature. The client
@@ -367,17 +261,6 @@ def plan_route_options(request: RouteETARequest):
             limitations=options["limitations"],
             discarded=options["discarded"],
             comparison=comparison,
-        )
-
-    except HTTPException:
-        raise
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        logger.exception("Error planning route options")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Route plan internal error: {str(e)}",
         )
 
 
@@ -402,26 +285,19 @@ def analyze_route(request: RouteAnalysisRequest):
             headers={"Retry-After": "10"},
         )
     try:
-        with _ANALYSIS_WEATHER_LOCK:
-            wait = OPTIONS_WEATHER_PAUSE_S - (time.monotonic() - _last_analysis_end)
-            if _last_analysis_end and wait > 0:
-                time.sleep(wait)
-            try:
-                env = analyze_route_environment(coords, request.total_distance_km)
-            finally:
-                _last_analysis_end = time.monotonic()
-        return RouteAnalysisResponse(
-            voyage_id=request.voyage_id,
-            route_signature=request.route_signature,
-            **env,
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        logger.exception("Error analysing route environment")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Route analysis internal error: {str(e)}",
-        )
+        with api_errors("Route analysis"):
+            with _ANALYSIS_WEATHER_LOCK:
+                wait = OPTIONS_WEATHER_PAUSE_S - (time.monotonic() - _last_analysis_end)
+                if _last_analysis_end and wait > 0:
+                    time.sleep(wait)
+                try:
+                    env = analyze_route_environment(coords, request.total_distance_km)
+                finally:
+                    _last_analysis_end = time.monotonic()
+            return RouteAnalysisResponse(
+                voyage_id=request.voyage_id,
+                route_signature=request.route_signature,
+                **env,
+            )
     finally:
         _ANALYSIS_SLOTS.release()

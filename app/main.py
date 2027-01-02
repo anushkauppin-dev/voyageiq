@@ -1,21 +1,25 @@
 import logging
+import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
+from app.api.errors import validation_error_handler
 from app.core.config import settings
+from app.core.observability import REQUEST_ID_HEADER, RequestContextMiddleware, configure_logging
 from app.geo.data_loader import data_loader
 from app.geo.spatial_index import spatial_index
 from app.routing.global_graph import global_graph
 from app.api.routes import router
+from app.ml.data import http_client
+from app.ml.eta import eta_model
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-)
+configure_logging(settings.log_level, settings.log_format)
 logger = logging.getLogger("voyageiq")
 
 
@@ -31,10 +35,17 @@ async def lifespan(app: FastAPI):
         # 3. Load or build global routing graph
         global_graph.load_or_build()
         logger.info("Initialization complete. Engine ready for queries.")
-    except Exception as e:
-        logger.exception(f"Startup warning during initialization: {e}")
+    except Exception:
+        # Keep serving: /health and /health/ready report the problem, routing answers 503.
+        logger.exception("Map data or routing graph unavailable; routes cannot be calculated")
+    # 4. Load the ETA models, which otherwise delays the first request
+    eta_model.warm_up()
+    if len(os.environ.get("VOYAGEIQ_ROUTE_SIGNING_KEY") or "") < 32:
+        logger.warning("VOYAGEIQ_ROUTE_SIGNING_KEY is not set or shorter than 32 characters. Without a key, "
+                       "planned routes are rejected after a restart and by other workers.")
     yield
     logger.info("Shutting down VoyageIQ Maritime Routing Engine...")
+    http_client.close()
 
 
 app = FastAPI(
@@ -44,13 +55,20 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+app.add_exception_handler(RequestValidationError, validation_error_handler)
+
+# The last one added runs first. Long routes are large, repetitive JSON.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=settings.cors_origins,
+    # With "*", credentials would let every website make requests as the signed-in user.
+    allow_credentials="*" not in settings.cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[REQUEST_ID_HEADER],
 )
+app.add_middleware(RequestContextMiddleware)
 
 # Mount API routes at both root and /api prefix for seamless frontend integration
 app.include_router(router)

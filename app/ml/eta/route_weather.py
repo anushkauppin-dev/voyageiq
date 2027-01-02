@@ -8,6 +8,8 @@ never stop the ETA. This module wraps the existing
 * a short per-request timeout and limited retries for transient errors
   (connection reset such as WinError 10054, timeouts, HTTP 5xx, and HTTP 429
   per-minute or unexplained rate limits);
+* the provider's Retry-After header, when it asks for a longer pause than our own backoff
+  (no further attempt if that pause does not fit in the time budget);
 * no retry for client errors (other HTTP 4xx) or malformed responses;
 * independent handling of the two sources (marine and wind), so one failing
   does not discard the other;
@@ -27,7 +29,7 @@ The cooldown and the cache are process-wide: shared by every request handled by 
 backend process, held in memory only, not shared between processes and lost when the
 backend restarts.
 
-Segments without data get None values, which the route-relative feature code
+Segments without data get None values (and do not count as covered), which the route-relative feature code
 and the environmental summary already treat as missing. Nothing is interpolated.
 """
 
@@ -49,6 +51,13 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 SOURCES = {"marine": MARINE_URL, "wind": WIND_URL}
 SOURCE_LABELS = {"marine": "Marine (waves, currents, sea temperature)", "wind": "Wind"}
+
+# Measured values of each source. A segment is covered when at least one of them is present.
+SOURCE_FIELDS = {
+    "marine": ("wave_height", "wave_direction", "wave_period", "ocean_current_velocity",
+               "ocean_current_direction", "sea_surface_temperature"),
+    "wind": ("wind_speed_10m", "wind_direction_10m"),
+}
 
 BATCH_SIZE = 20
 REQUEST_TIMEOUT_S = 10.0
@@ -81,6 +90,20 @@ _state_lock = threading.Lock()
 _cache: dict[tuple[str, str, str], tuple[float, dict]] = {}
 # source -> {"until": aware UTC datetime, "limit": "daily" | "hourly", "message": str}
 _cooldowns: dict[str, dict] = {}
+_totals = {"cache_hits": 0, "cache_misses": 0, "provider_requests": 0, "provider_failures": 0}
+
+
+def metrics() -> dict:
+    """Process-wide weather counters, cache size and active cooldowns (for GET /metrics)."""
+    cooldowns = {name: cd["until"].isoformat() for name in SOURCES if (cd := _active_cooldown(name))}
+    with _state_lock:
+        return {**_totals, "cache_entries": len(_cache), "cooldowns_until": cooldowns}
+
+
+def _count(**increments: int) -> None:
+    with _state_lock:
+        for name, n in increments.items():
+            _totals[name] += n
 
 
 def reset_state() -> None:
@@ -88,6 +111,7 @@ def reset_state() -> None:
     with _state_lock:
         _cache.clear()
         _cooldowns.clear()
+        _totals.update(dict.fromkeys(_totals, 0))
 
 
 def _coord_key(segment) -> tuple[str, str]:
@@ -114,11 +138,12 @@ def _cache_put(source: str, key: tuple[str, str], observation) -> None:
         now = _monotonic()
         _cache.pop((source, *key), None)
         _cache[(source, *key)] = (now, observation)
-        if len(_cache) > CACHE_MAX_ENTRIES:
-            for k in [k for k, (t, _) in _cache.items() if now - t >= CACHE_TTL_S]:
-                del _cache[k]
-            while len(_cache) > CACHE_MAX_ENTRIES:
-                del _cache[next(iter(_cache))]  # oldest first
+        # Entries are in insertion order, so expired ones are all at the front.
+        while _cache:
+            oldest = next(iter(_cache))
+            if len(_cache) <= CACHE_MAX_ENTRIES and now - _cache[oldest][0] < CACHE_TTL_S:
+                break
+            del _cache[oldest]
 
 
 def _active_cooldown(source: str):
@@ -204,7 +229,17 @@ def _is_transient(exc: BaseException) -> bool:
     return isinstance(exc, (URLError, TimeoutError, socket.timeout, ConnectionError))
 
 
-def _fetch_with_retry(source, url, batch, deadline, sleep=time.sleep):
+def _retry_after_s(exc: BaseException) -> float:
+    """Seconds the provider asks to wait (Retry-After header), or 0."""
+    headers = exc.headers if isinstance(exc, HTTPError) else None
+    try:
+        seconds = float(headers.get("Retry-After"))
+    except (AttributeError, TypeError, ValueError):  # no headers, no such header, or an HTTP date
+        return 0.0
+    return seconds if 0 < seconds < float("inf") else 0.0
+
+
+def _fetch_with_retry(source, url, batch, deadline, sleep):
     """Return (results or None, error description or None, attempts used)."""
     last = None
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -228,11 +263,14 @@ def _fetch_with_retry(source, url, batch, deadline, sleep=time.sleep):
                            attempt, MAX_ATTEMPTS, url, last)
             if not _is_transient(exc) or attempt == MAX_ATTEMPTS:
                 return None, last, attempt
-            sleep(BACKOFF_S[min(attempt - 1, len(BACKOFF_S) - 1)])
+            pause = max(BACKOFF_S[min(attempt - 1, len(BACKOFF_S) - 1)], _retry_after_s(exc))
+            if time.monotonic() + pause >= deadline:
+                return None, last, attempt
+            sleep(pause)
     return None, last, MAX_ATTEMPTS
 
 
-def fetch_route_weather(route_features, sleep=time.sleep, budget_s=TOTAL_BUDGET_S):
+def fetch_route_weather(route_features, sleep=None, budget_s=TOTAL_BUDGET_S):
     """
     Fetch marine and wind conditions for every route segment without raising.
 
@@ -247,6 +285,7 @@ def fetch_route_weather(route_features, sleep=time.sleep, budget_s=TOTAL_BUDGET_
     Requests stay sequential (marine then wind, batch by batch) with the same batch size,
     but only distinct, uncached coordinates are sent.
     """
+    sleep = sleep or time.sleep
     total = len(route_features)
     deadline = time.monotonic() + budget_s
     keys = [_coord_key(seg) for seg in route_features]
@@ -268,6 +307,7 @@ def fetch_route_weather(route_features, sleep=time.sleep, budget_s=TOTAL_BUDGET_
             stats[name]["hits"] += 1
             for i in idxs:
                 results[name][i] = obs
+        _count(cache_hits=stats[name]["hits"], cache_misses=len(missing))
         batches[name] = [missing[s:s + BATCH_SIZE] for s in range(0, len(missing), BATCH_SIZE)]
 
     broken = set()
@@ -284,6 +324,7 @@ def fetch_route_weather(route_features, sleep=time.sleep, budget_s=TOTAL_BUDGET_
             segments = [route_features[idxs[0]] for _, idxs in batch]
             data, err, attempts = _fetch_with_retry(name, url, segments, deadline, sleep=sleep)
             stats[name]["requests"] += attempts
+            _count(provider_requests=attempts, provider_failures=attempts - (data is not None))
             if data is None:
                 errors[name] = err
                 broken.add(name)          # skip this source for the remaining batches
@@ -299,8 +340,10 @@ def fetch_route_weather(route_features, sleep=time.sleep, budget_s=TOTAL_BUDGET_
 
     sources, warnings = {}, []
     for name in SOURCES:
-        got = sum(r is not None for r in results[name])
+        got = sum(any(record[field] is not None for field in SOURCE_FIELDS[name]) for record in records)
         state = "ok" if got == total else ("partial" if got else "unavailable")
+        if state != "ok" and errors[name] is None:
+            errors[name] = "no valid observation in the response"
         sources[name] = {"status": state, "segments_with_data": got, "error": errors[name]}
         if name == "marine" and got:
             sources[name]["current_velocity_unit"] = "m/s"  # marks summaries stored after the km/h fix

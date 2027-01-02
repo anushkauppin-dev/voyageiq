@@ -196,17 +196,8 @@ def _blocked_edges(G: nx.Graph, bbox) -> Set[frozenset]:
 
 
 def _private_graph() -> nx.Graph:
-    """Copy of the global graph, without temporary query nodes of concurrent requests."""
-    shared = routing_service.global_graph.graph
-    G = None
-    for _ in range(5):
-        try:
-            G = shared.copy()
-            break
-        except RuntimeError:  # the shared graph changed size during the copy (concurrent request)
-            continue
-    if G is None:
-        G = shared.copy()
+    """Copy of the global graph, without temporary query nodes."""
+    G = routing_service.global_graph.working_copy()
     G.remove_nodes_from([n for n, d in G.nodes(data=True) if d.get("node_type") == "query_port"])
     return G
 

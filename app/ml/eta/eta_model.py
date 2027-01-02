@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import threading
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -49,9 +50,17 @@ class ModelUnavailable(Exception):
     pass
 
 
-@lru_cache(maxsize=4)
+_load_lock = threading.Lock()
+
+
 def load_artifacts(model_dir: str = str(MODEL_DIR)) -> dict:
     """Load metadata and models once. Raises ModelUnavailable on any problem."""
+    with _load_lock:  # lru_cache alone lets concurrent first requests each load the models
+        return _read_artifacts(model_dir)
+
+
+@lru_cache(maxsize=4)
+def _read_artifacts(model_dir: str) -> dict:
     path = Path(model_dir)
     try:
         metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
@@ -59,6 +68,31 @@ def load_artifacts(model_dir: str = str(MODEL_DIR)) -> dict:
     except Exception as exc:  # missing file, corrupt pickle, incompatible library
         raise ModelUnavailable(f"{type(exc).__name__}: {exc}") from exc
     return {"metadata": metadata, "models": models}
+
+
+@lru_cache(maxsize=1024)
+def _predict_speed(model, features: tuple, straight_km: float, ais_type: str, month: int,
+                   characteristics: tuple, ice_class: Optional[str]) -> float:
+    """Model output (kn). Of the departure only the month is a feature, and all route options of a
+    voyage share their end points, so the same prediction is otherwise repeated for every option."""
+    frame = ef.prepare_model_frame(
+        ef.feature_row(straight_km, ais_type, datetime(2000, month, 1), dict(characteristics), ice_class),
+        list(features))
+    return float(np.asarray(model.predict(frame), float)[0])
+
+
+def warm_up() -> bool:
+    """Load the models and run each once, so the first request does not pay for it.
+    Returns False (and logs) when the models are unusable; requests then use the baseline."""
+    try:
+        art = load_artifacts(str(MODEL_DIR))
+        for name, model in art["models"].items():
+            _predict_speed(model, tuple(art["metadata"]["models"][name]["features"]), 100.0, ef.AIS_TYPES[0], 6,
+                           (), None)
+    except Exception:  # noqa: BLE001 - the baseline still works
+        logger.exception("ETA model warm-up failed; the baseline will be used")
+        return False
+    return True
 
 
 def _result(**kw) -> dict:
@@ -123,9 +157,9 @@ def predict_eta(
     api_type = vessel_type.strip().lower()
     if api_type not in SUPPORTED_API_TYPES:
         raise ValueError(f"Unsupported vessel type: {vessel_type}")
-    if route_distance_km <= 0:
+    if not (math.isfinite(route_distance_km) and route_distance_km > 0):
         raise ValueError("Route distance must be greater than zero.")
-    if speed_knots is not None and speed_knots <= 0:
+    if speed_knots is not None and not (math.isfinite(speed_knots) and speed_knots > 0):
         raise ValueError("Speed must be greater than zero.")
     if not route_coordinates or len(route_coordinates) < 2:
         raise ValueError("A valid route with at least two coordinates is required.")
@@ -194,10 +228,9 @@ def predict_eta(
     if not info.get("enabled", False):
         return fallback("model_did_not_beat_baseline", outside_training_region=not in_region)
 
-    frame = ef.prepare_model_frame(
-        ef.feature_row(straight_km, ais_type, departure, chars, ice_class), info["features"])
     try:
-        speed = float(np.asarray(art["models"][variant].predict(frame), float)[0])
+        speed = _predict_speed(art["models"][variant], tuple(info["features"]), straight_km, ais_type,
+                               departure.month, tuple(sorted(chars.items())), ice_class)
     except Exception as exc:
         logger.exception("ETA model prediction failed")
         notes.append(f"Model error: {type(exc).__name__}")

@@ -1,8 +1,9 @@
 
+import math
 from typing import List, Tuple
 
 from app.geo.geometry import (
-    geodesic_distance_km,
+    geodesic_distances_km,
     interpolate_geodesic,
 )
 
@@ -29,7 +30,12 @@ def segment_route(
             "Maximum segment distance must be greater than zero."
         )
 
-    segments = []
+    if not all(math.isfinite(value) for point in route_coords for value in point):
+        raise ValueError(
+            "Route coordinates must be finite numbers."
+        )
+
+    starts, ends = [], []
 
     for i in range(len(route_coords) - 1):
 
@@ -44,27 +50,27 @@ def segment_route(
             max_step_km=max_segment_km,
         )
 
-        # Create smaller segments between consecutive points.
-        for j in range(len(points) - 1):
+        # Smaller segments between consecutive points.
+        starts.extend(points[:-1])
+        ends.extend(points[1:])
 
-            segment_start = points[j]
-            segment_end = points[j + 1]
+    segments = []
 
-            distance = geodesic_distance_km(
-                segment_start,
-                segment_end,
-            )
+    # All distances in one call instead of one call per segment.
+    distances = geodesic_distances_km(starts, ends).tolist()
 
-            # Ignore duplicate consecutive coordinates.
-            if distance < 0.001:
-                continue
+    for start, end, distance in zip(starts, ends, distances):
 
-            segments.append({
-                "segment_id": len(segments) + 1,
-                "start": segment_start,
-                "end": segment_end,
-                "distance_km": round(distance, 3),
-            })
+        # Ignore duplicate consecutive coordinates.
+        if distance < 0.001:
+            continue
+
+        segments.append({
+            "segment_id": len(segments) + 1,
+            "start": start,
+            "end": end,
+            "distance_km": round(distance, 3),
+        })
 
     return segments
 

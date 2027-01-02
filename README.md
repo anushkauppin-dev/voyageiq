@@ -274,6 +274,10 @@ On **first launch** the engine will:
 
 Subsequent startups load from cache and are significantly faster.
 
+Loading the map data needs about 3 GB of memory.
+
+Settings (data folder, allowed browser origins, logging, route signing key) are optional environment variables, described in [.env.example](.env.example). Set `VOYAGEIQ_ROUTE_SIGNING_KEY` when you run more than one worker or want planned routes to survive a restart.
+
 ### 5. Verify the server is running
 
 ```bash
@@ -320,7 +324,19 @@ Returns API metadata, server status, and a list of all supported functionality.
 
 ### `GET /health`
 
-Returns application health, data-load status, graph dimensions, and chokepoint support.
+Returns application health, data-load status, graph dimensions, and chokepoint support. `status` is `degraded` when the map data or the graph cannot be used. Loads the data first if startup has not.
+
+### `GET /health/live` and `GET /health/ready`
+
+Probes that never load anything. `ready` answers 503 until routes can be calculated.
+
+### `GET /metrics`
+
+Request counts and durations per endpoint, and weather cache and provider counters, for this server process. Restrict it at your proxy if these numbers should not be public.
+
+### Errors
+
+Errors are `{"detail": ...}`: 400 or 422 for invalid input or no route, 503 when the map data is missing or weather analysis is busy, 500 for internal errors. Every response has an `X-Request-ID` header that matches the server log.
 
 ### `POST /route`
 
@@ -372,8 +388,11 @@ Same as `/route` but includes an additional `debug` object with the coarse route
 ## 🧪 Running Tests
 
 ```bash
-pytest -v
+pytest tests/unit   # seconds; needs neither the map data nor the network
+pytest              # everything; needs the map data and about 3 GB of memory
 ```
+
+Four tests need training datasets that are not in this repository and fail on a fresh copy.
 
 The test suite covers API endpoints, data loading, global routing, narrow-passage traversal, and regional refinement.
 

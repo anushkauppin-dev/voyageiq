@@ -1,6 +1,9 @@
 from datetime import datetime
-from typing import List, Tuple, Optional, Dict, Any
+from typing import Annotated, List, Tuple, Optional, Dict, Any
 from pydantic import BaseModel, Field, field_validator
+
+Longitude = Annotated[float, Field(ge=-180.0, le=180.0)]
+Latitude = Annotated[float, Field(ge=-90.0, le=90.0)]
 
 
 class Coordinate(BaseModel):
@@ -76,12 +79,12 @@ class RouteETARequest(BaseModel):
     # Optional vessel characteristics for the ML model. The full model is used
     # only when all five are given; otherwise the basic model is used. No
     # default values are invented for missing characteristics.
-    dwt: Optional[float] = Field(default=None, gt=0, description="Deadweight tonnage (t)")
-    power_kw: Optional[float] = Field(default=None, gt=0, description="Installed engine power (kW)")
-    draft_m: Optional[float] = Field(default=None, gt=0, description="Listed draught (m)")
-    breadth_m: Optional[float] = Field(default=None, gt=0, description="Beam (m)")
+    dwt: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False, description="Deadweight tonnage (t)")
+    power_kw: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False, description="Installed engine power (kW)")
+    draft_m: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False, description="Listed draught (m)")
+    breadth_m: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False, description="Beam (m)")
     vessel_max_speed_knots: Optional[float] = Field(
-        default=None, gt=0, description="Listed maximum speed (kn), not service speed")
+        default=None, gt=0, allow_inf_nan=False, description="Listed maximum speed (kn), not service speed")
     ice_class: Optional[str] = Field(
         default=None, description="Finnish-Swedish ice class: IAS, IA, IB, IC, II or III")
     departure_time: Optional[datetime] = Field(
@@ -94,9 +97,9 @@ class RouteETARequest(BaseModel):
     fuel_type: Optional[str] = Field(
         default=None, description="distillate (MGO/MDO) or residual (HFO)")
     gross_tonnage: Optional[float] = Field(
-        default=None, gt=0, description="Gross tonnage; needed for auxiliary fuel of passenger and ro_ro ships")
+        default=None, gt=0, allow_inf_nan=False, description="Gross tonnage; needed for auxiliary fuel of passenger and ro_ro ships")
     teu_capacity: Optional[float] = Field(
-        default=None, gt=0, description="TEU capacity; needed for auxiliary fuel of container ships")
+        default=None, gt=0, allow_inf_nan=False, description="TEU capacity; needed for auxiliary fuel of container ships")
 
     @field_validator("engine_type")
     @classmethod
@@ -225,7 +228,7 @@ class RouteDebugResponse(RouteResponse):
 
 
 class HealthResponse(BaseModel):
-    status: str
+    status: str = Field(description="healthy, or degraded when the map data or graph cannot be used")
     data_loaded: bool
     features_count: int
     graph_loaded: bool
@@ -233,6 +236,15 @@ class HealthResponse(BaseModel):
     graph_edges: int
     supported_chokepoints: List[str]
     unsupported_chokepoints: List[str]
+
+
+class LivenessResponse(BaseModel):
+    status: str = "alive"
+
+
+class ReadinessResponse(BaseModel):
+    status: str = Field(description="ready or not_ready")
+    checks: Dict[str, bool]
 
 
 class RootResponse(BaseModel):
@@ -304,8 +316,8 @@ class RouteAnalysisRequest(BaseModel):
     """Phase 2: one route exactly as POST /route/plan returned it."""
     voyage_id: str = Field(..., min_length=1, max_length=64)
     route_signature: str = Field(..., min_length=1, max_length=128)
-    coordinates: List[Tuple[float, float]] = Field(..., min_length=2, max_length=5000)
-    total_distance_km: float = Field(..., gt=0)
+    coordinates: List[Tuple[Longitude, Latitude]] = Field(..., min_length=2, max_length=5000)
+    total_distance_km: float = Field(..., gt=0, allow_inf_nan=False)
 
 
 class RouteAnalysisResponse(BaseModel):
