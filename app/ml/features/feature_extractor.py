@@ -18,6 +18,10 @@ def extract_route_features(
 
         # Calculate approximate midpoint
         midpoint_lon = (start_lon + end_lon) / 2
+        if abs(start_lon - end_lon) > 180:
+            # The segment crosses the 180 degree meridian: the plain average
+            # lies on the other side of the globe.
+            midpoint_lon += 180 if midpoint_lon <= 0 else -180
         midpoint_lat = (start_lat + end_lat) / 2
 
         feature = {
