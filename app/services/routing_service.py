@@ -54,7 +54,7 @@ class RoutingService:
                     "Origin coordinate is situated inland and could not be mapped to navigable water.",
                     warnings, diagnostics
                 )
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Origin validation error: {str(e)}", warnings, diagnostics)
 
         try:
@@ -65,7 +65,7 @@ class RoutingService:
                     "Destination coordinate is situated inland and could not be mapped to navigable water.",
                     warnings, diagnostics
                 )
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Destination validation error: {str(e)}", warnings, diagnostics)
 
         # 3. Direct line-of-sight test (for very close or unobstructed open-water points)
@@ -102,7 +102,7 @@ class RoutingService:
         try:
             p_orig, orig_conns = connect_point_to_graph(G, snapped_orig)
             p_dest, dest_conns = connect_point_to_graph(G, snapped_dest)
-        except Exception as e:
+        except ValueError as e:
             return self._failure_response(origin, destination, f"Error connecting ports to routing graph: {str(e)}", warnings, diagnostics)
 
         if len(orig_conns) == 0:

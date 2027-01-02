@@ -21,6 +21,10 @@ logger = logging.getLogger(__name__)
 PARQUET_BATCH_ROWS = 1000
 
 
+class DatasetUnavailable(FileNotFoundError):
+    """The water polygon dataset is not installed."""
+
+
 def _read_parquet_geometries(path: Path) -> tuple[np.ndarray, str]:
     """Geometries and CRS of a GeoParquet file, decoded batch by batch to bound peak memory."""
     with pq.ParquetFile(path, buffer_size=1 << 20, pre_buffer=False) as file:
@@ -99,7 +103,7 @@ class WaterDataLoader:
                 logger.warning(f"Could not write cache: {e}")
             self._geometries = geometries
         else:
-            raise FileNotFoundError(
+            raise DatasetUnavailable(
                 f"Neither parquet cache ({self.parquet_cache_path}) nor shapefile ({self.shapefile_path}) found!"
             )
 
