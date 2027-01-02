@@ -1,14 +1,15 @@
 import logging
 import time
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Tuple, Dict, Any
 import networkx as nx
 import numpy as np
-from shapely.geometry import Point, LineString
+import shapely
 
 from app.core.config import settings
 from app.geo.geometry import (
     create_corridor_polygon,
     geodesic_distance_km,
+    geodesic_distances_km,
     route_total_distance_km
 )
 from app.geo.spatial_index import spatial_index
@@ -78,31 +79,33 @@ class RegionalRouteRefiner:
             lons = np.arange(minx, maxx + step_deg, step_deg)
             lats = np.arange(miny, maxy + step_deg, step_deg)
 
-            for y in lats:
-                for x in lons:
-                    pt_geom = Point(x, y)
-                    if corridor_poly.contains(pt_geom):
-                        if spatial_index.is_point_in_water(x, y):
-                            node = (round(float(x), 4), round(float(y), 4))
-                            if node not in G_local:
-                                G_local.add_node(node, node_type="dense_corridor")
+            grid = np.column_stack([np.tile(lons, len(lats)), np.repeat(lats, len(lons))])
+            shapely.prepare(corridor_poly)
+            grid = grid[shapely.contains_xy(corridor_poly, grid[:, 0], grid[:, 1])]
+            for x, y in grid[spatial_index.are_points_in_water(grid)].tolist():
+                node = (round(x, 4), round(y, 4))
+                if node not in G_local:
+                    G_local.add_node(node, node_type="dense_corridor")
 
             all_local_nodes = list(G_local.nodes)
-            node_pts = [Point(n) for n in all_local_nodes]
+            node_pts = shapely.points(all_local_nodes)
             local_tree = STRtree(node_pts)
 
             # 3. Connect local dense nodes
             max_connect_deg = step_deg * 1.8
-            for i, n1 in enumerate(all_local_nodes):
-                pt1 = Point(n1)
-                candidates = local_tree.query(pt1.buffer(max_connect_deg))
-                for c in candidates:
-                    if c > i:
-                        n2 = all_local_nodes[c]
-                        if not G_local.has_edge(n1, n2):
-                            d_km = geodesic_distance_km(n1, n2)
-                            if d_km < 350.0 and spatial_index.is_edge_valid(n1, n2, max_step_km=10.0):
-                                G_local.add_edge(n1, n2, weight=d_km, edge_type="corridor_edge")
+            first, second = local_tree.query(shapely.buffer(node_pts, max_connect_deg))
+            pairs = [
+                (all_local_nodes[i], all_local_nodes[c])
+                for i, c in zip(first.tolist(), second.tolist())
+                if c > i and not G_local.has_edge(all_local_nodes[i], all_local_nodes[c])
+            ]
+            if pairs:
+                lengths = geodesic_distances_km([a for a, _ in pairs], [b for _, b in pairs]).tolist()
+                edges = [(pair, d_km) for pair, d_km in zip(pairs, lengths) if d_km < 350.0]
+                valid = spatial_index.are_edges_valid([pair for pair, _ in edges], max_step_km=10.0)
+                for ((n1, n2), d_km), ok in zip(edges, valid):
+                    if ok:
+                        G_local.add_edge(n1, n2, weight=d_km, edge_type="corridor_edge")
 
             total_nodes = G_local.number_of_nodes()
             total_edges = G_local.number_of_edges()

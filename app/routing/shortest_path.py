@@ -1,6 +1,10 @@
+import logging
+
 import networkx as nx
 from typing import List, Tuple, Optional
 from app.geo.geometry import geodesic_distance_km
+
+logger = logging.getLogger(__name__)
 
 
 def find_shortest_path(
@@ -19,15 +23,12 @@ def find_shortest_path(
     if source not in graph or target not in graph:
         return None, 0.0
 
-    def heuristic(u: Tuple[float, float], v: Tuple[float, float]) -> float:
-        return geodesic_distance_km(u, v)
-
     try:
         path = nx.astar_path(
             graph,
             source=source,
             target=target,
-            heuristic=heuristic,
+            heuristic=geodesic_distance_km,
             weight="weight"
         )
         total_dist = nx.path_weight(graph, path, weight="weight")
@@ -35,7 +36,7 @@ def find_shortest_path(
     except nx.NetworkXNoPath:
         return None, 0.0
     except Exception:
-        # Fallback to Dijkstra
+        logger.exception("A* search failed; falling back to Dijkstra")
         try:
             path = nx.shortest_path(
                 graph,
